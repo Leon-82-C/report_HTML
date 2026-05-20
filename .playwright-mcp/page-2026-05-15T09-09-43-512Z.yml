@@ -1,0 +1,87 @@
+- generic [ref=e2]:
+  - table [ref=e6]:
+    - rowgroup [ref=e7]:
+      - row "医学部" [ref=e8]:
+        - cell "医学部" [ref=e9]:
+          - link "医学部" [ref=e10] [cursor=pointer]:
+            - /url: http://medicine.nbu.edu.cn/
+            - img "医学部" [ref=e11]
+  - generic [ref=e17]: 研究生指导教师
+  - img [ref=e23]
+  - generic [ref=e25]:
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - img [ref=e28]
+        - link "首页" [ref=e29] [cursor=pointer]:
+          - /url: ../../index.htm
+        - text: "- -"
+        - link "博士生导师" [ref=e30] [cursor=pointer]:
+          - /url: ../../yxyweb/yjszdjs/bssds.htm
+        - text: "- -"
+        - link "正文" [ref=e31] [cursor=pointer]:
+          - /url: ""
+        - text: "-"
+      - generic [ref=e32]: 临床医学
+    - generic [ref=e33]:
+      - generic [ref=e34]:
+        - generic [ref=e35]: 童向明▲
+        - generic [ref=e36]: 编辑：发布时间：2025-04-16
+      - paragraph [ref=e39]: 信息未更新
+  - generic [ref=e40]:
+    - generic [ref=e43]: 快速入口 SHORTCUT
+    - generic [ref=e44]:
+      - link "大型仪器共享平台" [ref=e45] [cursor=pointer]:
+        - /url: http://dygx.nbu.edu.cn/
+        - img [ref=e46]
+        - generic [ref=e47]: 大型仪器共享平台
+      - link "基础医学院" [ref=e48] [cursor=pointer]:
+        - /url: https://basicmed.nbu.edu.cn/
+        - img [ref=e49]
+        - generic [ref=e50]: 基础医学院
+      - link "公共卫生学院" [ref=e51] [cursor=pointer]:
+        - /url: https://sph.nbu.edu.cn/
+        - img [ref=e52]
+        - generic [ref=e53]: 公共卫生学院
+      - link "实验动物中心" [ref=e54] [cursor=pointer]:
+        - /url: https://lac.nbu.edu.cn/
+        - img [ref=e55]
+        - generic [ref=e56]: 实验动物中心
+      - link "遗体捐献接受站" [ref=e57] [cursor=pointer]:
+        - /url: http://ytjx.nbu.edu.cn
+        - img [ref=e58]
+        - generic [ref=e59]: 遗体捐献接受站
+      - link "信息门户系统" [ref=e60] [cursor=pointer]:
+        - /url: http://47.100.28.23/CMS
+        - img [ref=e61]
+        - generic [ref=e62]: 信息门户系统
+      - link "地方服务平台" [ref=e63] [cursor=pointer]:
+        - /url: https://medicine.nbu.edu.cn/yxyweb/lmy.jsp?urltype=tree.TreeTempUrl&wbtreeid=1862
+        - img [ref=e64]
+        - generic [ref=e65]: 地方服务平台
+  - generic [ref=e66]:
+    - generic [ref=e67]: 相关链接
+    - list [ref=e69]:
+      - listitem [ref=e70]:
+        - link "宁波市卫生健康委员会" [ref=e71] [cursor=pointer]:
+          - /url: http://wjw.ningbo.gov.cn/
+      - listitem [ref=e72]:
+        - link "宁波大学附属第一医院" [ref=e73] [cursor=pointer]:
+          - /url: http://www.nbdyyy.com/
+      - listitem [ref=e74]:
+        - link "宁波大学附属李惠利医院" [ref=e75] [cursor=pointer]:
+          - /url: http://www.nblhlyy.com/
+      - listitem [ref=e76]:
+        - link "宁波大学附属人民医院" [ref=e77] [cursor=pointer]:
+          - /url: https://www.nbyzyy.com/
+  - generic [ref=e79]:
+    - generic [ref=e80]:
+      - generic [ref=e81]:
+        - img [ref=e82]
+        - generic [ref=e83]:
+          - generic [ref=e84]: 地址：中国浙江宁波市江北区风华路818号
+          - generic [ref=e85]: 邮编：315211
+          - generic [ref=e86]: 电话：+86-574-87600674
+      - img [ref=e88]
+    - generic [ref=e89]:
+      - text: 版权所有 © 宁波大学医学部
+      - text: 技术支持：宁波甬讯通信息科技有限公司

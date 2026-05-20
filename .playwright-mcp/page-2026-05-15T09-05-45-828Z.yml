@@ -1,0 +1,174 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - img [ref=e4] [cursor=pointer]
+    - generic [ref=e6]:
+      - link "进入导师管理系统" [ref=e7] [cursor=pointer]:
+        - /url: /school/11646
+      - link "进入官网" [ref=e8] [cursor=pointer]:
+        - /url: https://www.nbu.edu.cn/
+      - link "志愿采集" [ref=e9] [cursor=pointer]:
+        - /url: /11646/tutors/index/volunteer
+      - generic [ref=e10]:
+        - textbox "请输入导师姓名" [ref=e11]
+        - generic [ref=e12] [cursor=pointer]: 搜索
+  - generic [ref=e13]:
+    - generic [ref=e15]:
+      - generic [ref=e16]:
+        - link "首页" [ref=e17] [cursor=pointer]:
+          - /url: /11646/tutors/index/index?school_id=461
+        - text: /
+        - link "学院" [ref=e18] [cursor=pointer]:
+          - /url: /11646/tutors/index/collegespecial?college_id=5021&school_id=461
+        - text: /导师
+      - generic [ref=e19]:
+        - img [ref=e21]
+        - generic [ref=e22]:
+          - generic [ref=e23]: 王青青
+          - paragraph [ref=e24]: 职称：教授
+          - paragraph [ref=e25]: 电子邮箱：wqq@zju.edu.cn
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e29]: 基本信息
+        - generic [ref=e30] [cursor=pointer]: −
+      - generic [ref=e31]:
+        - paragraph [ref=e32]: 姓名：王青青
+        - paragraph [ref=e33]: 性别：女
+        - paragraph [ref=e34]: 职称：教授
+        - paragraph [ref=e35]: 电子邮箱：wqq@zju.edu.cn
+        - paragraph [ref=e36]: 研究方向：肿瘤免疫和天然免疫调控
+    - generic [ref=e38]:
+      - generic [ref=e39]:
+        - generic [ref=e40]: 招生专业
+        - generic [ref=e41] [cursor=pointer]: −
+      - generic [ref=e42]:
+        - paragraph [ref=e43]: 招生类别：硕/博士
+        - paragraph [ref=e44]: 学位类型：两种类型均可
+        - paragraph [ref=e45]: 专业名称：基础医学
+        - paragraph [ref=e46]: 专业大类：医学
+        - paragraph [ref=e47]: 一级学科：基础医学
+    - generic [ref=e49]:
+      - generic [ref=e50]:
+        - generic [ref=e51]: 目前承担的主要科研项目
+        - generic [ref=e52] [cursor=pointer]: −
+      - generic [ref=e53]:
+        - paragraph [ref=e54]: 项目名称：RNA 病毒与天然免疫相互作用机制研究
+        - paragraph [ref=e55]: 项目来源：科学技术部/国家重点研发项目
+        - paragraph [ref=e56]: 项目起止时间：2024-12 至 2029-11
+        - paragraph [ref=e57]: 项目名称：免疫细胞新亚群的鉴定和动态演化
+        - paragraph [ref=e58]: 项目来源：科学技术部/国家重点研发项目
+        - paragraph [ref=e59]: 项目起止时间：2023-12 至 2028-11
+        - paragraph [ref=e60]: 项目名称：肠道巨噬细胞的RNA修饰动态调控染色质可及性介导炎症应答与消退
+        - paragraph [ref=e61]: 项目来源：国家自然科学基金/区域创新发展联合基金
+        - paragraph [ref=e62]: 项目起止时间：2023-01 至 2026-12
+    - generic [ref=e64]:
+      - generic [ref=e65]:
+        - generic [ref=e66]: 代表性学术论文
+        - generic [ref=e67] [cursor=pointer]: −
+      - generic [ref=e68]:
+        - paragraph [ref=e69]: 题目：Lactylation-driven METTL3-mediated RNA m6A modification promotes immunosuppression of tumor-infiltrating myeloid cells
+        - paragraph [ref=e70]: 发表刊物名称：Mol Cell
+        - paragraph [ref=e71]: 发表时间：2022-05
+        - paragraph [ref=e72]: 题目：FXYD3 enhances IL-17A signaling to promote psoriasis by competitively binding TRAF3 in keratinocytes
+        - paragraph [ref=e73]: 发表刊物名称：Cell Mol Immunol
+        - paragraph [ref=e74]: 发表时间：2023-05
+        - paragraph [ref=e75]: 题目：Berberine Protects against Hepatocellular Carcinoma Progression by Regulating Intrahepatic T Cell Heterogeneity
+        - paragraph [ref=e76]: 发表刊物名称：Adv Sci (Weinh)
+        - paragraph [ref=e77]: 发表时间：2024-08
+        - paragraph [ref=e78]: 题目：ATF4-SLC7A11-GSH axis mediates the acquisition of immunosuppressive properties by activated CD4+ T cells in low arginine condition
+        - paragraph [ref=e79]: 发表刊物名称：Cell Rep
+        - paragraph [ref=e80]: 发表时间：2024-03
+        - paragraph [ref=e81]: 题目：Goblet cell-expressed microprotein FXYD3 determines gut homeostasis by maintaining mucus barrier integrity
+        - paragraph [ref=e82]: 发表刊物名称：Cell Rep
+        - paragraph [ref=e83]: 发表时间：2025-11
+    - generic [ref=e85]:
+      - generic [ref=e86]:
+        - generic [ref=e87]: 个人简介
+        - generic [ref=e88] [cursor=pointer]: −
+      - generic [ref=e89]:
+        - paragraph [ref=e90]: 教育背景：1989.9-1994.6浙江医科大学临床医学学士，1994.9-2000.6浙江大学肿瘤学 硕士、博士研究生
+        - paragraph [ref=e91]: 工作经历：2000.8-2002.11浙江大学免疫学研究所讲师，2002.11-2007.12浙江大学免疫学研究所副教授，2005.12-2007.1美国杜克大学 Duke University Research Associate，2007.12-至今浙江大学免疫学研究所教授，2008.12-2009.3美国耶鲁大学 Yale University Visiting Professor，2013.9-2017.9 浙江大学基础医学院副院长，2017.9-2022.3浙江大学基础医学院院长，2019.01-至今浙江大学求是特聘教授，2022.3-2025.8浙江大学研究生院培养处处长、良渚实验室副主任，2024.01-至今浙江大学免疫学研究所所长，2025.10-至今宁波大学医学部
+        - paragraph [ref=e92]: 目前从事的主要研究工作：主要研究方向为肿瘤免疫和天然免疫，聚焦髓系细胞在疾病炎性微环境中的调控机制
+    - generic [ref=e94]:
+      - generic [ref=e95]:
+        - generic [ref=e96]: 其他代表性成果
+        - generic [ref=e97] [cursor=pointer]: −
+      - paragraph [ref=e99]: 其他代表性成果：国家“万人计划”科技创新领军人才、“973计划”首席科学家、教育部新世纪优秀人才计划、浙江省青年科技奖、中国免疫学会青年学者奖、浙江省“151”人才工程、浙江省卫生高层次创新人才、国家级教学成果二等奖（参与）、浙江省教学成果一等奖（排名2）、教育部基础医学类教学指导委员会委员、教育部基础学科拔尖计划2.0专家委员会委员、2015-2016年度浙江省教育系统“三育人”先进个人、2022年浙江省有突出贡献中青年专家
+    - generic [ref=e101]:
+      - generic [ref=e102]:
+        - generic [ref=e103]: 主要学术兼职
+        - generic [ref=e104] [cursor=pointer]: −
+      - paragraph [ref=e106]: 学术兼职：牛津大学荣誉资深研究员、“免疫与炎症”全国重点实验室学术委员会委员、中国免疫学会常务理事、基础免疫分会副主任委员、肿瘤免疫分会常务委员、浙江省免疫学会副理事长、基础免疫分会主任委员、浙江省医学会微生物和免疫分会副主任委员、浙江省生物医学学会监事长，《中华微生物学和免疫学杂志》《中国免疫学杂志》《中国肿瘤生物治疗》等编委
+    - generic [ref=e108]:
+      - generic [ref=e109]:
+        - generic [ref=e110]: 出版著作和教材情况
+        - generic [ref=e111] [cursor=pointer]: −
+      - generic [ref=e112]:
+        - paragraph [ref=e113]: 著作名称：医学细胞生物学
+        - paragraph [ref=e114]: 出版社名称：人民卫生出版社
+        - paragraph [ref=e115]: 著作类别：教材
+        - paragraph [ref=e116]: 出版时间：2021-10
+        - paragraph [ref=e117]: 本人排名：其他
+        - paragraph [ref=e118]: 著作名称：损伤与反应
+        - paragraph [ref=e119]: 出版社名称：人民卫生出版社
+        - paragraph [ref=e120]: 著作类别：教材
+        - paragraph [ref=e121]: 出版时间：2021-04
+        - paragraph [ref=e122]: 本人排名：其他
+        - paragraph [ref=e123]: 著作名称：医学免疫学（双语）
+        - paragraph [ref=e124]: 出版社名称：高等教育出版社
+        - paragraph [ref=e125]: 著作类别：教材
+        - paragraph [ref=e126]: 出版时间：2020-09
+        - paragraph [ref=e127]: 本人排名：其他
+        - paragraph [ref=e128]: 著作名称：医学免疫学（英文原版改编版）
+        - paragraph [ref=e129]: 出版社名称：清华大学出版社
+        - paragraph [ref=e130]: 著作类别：译著
+        - paragraph [ref=e131]: 出版时间：2017-02
+        - paragraph [ref=e132]: 本人排名：其他
+        - paragraph [ref=e133]: "著作名称：Primary Liver Cancer: Challenges and Perspectives"
+        - paragraph [ref=e134]: 出版社名称：浙江大学出版社&Springer
+        - paragraph [ref=e135]: 著作类别：教材
+        - paragraph [ref=e136]: 出版时间：2012-04
+        - paragraph [ref=e137]: 本人排名：其他
+        - paragraph [ref=e138]: 著作名称：10000个科学难题（医学卷）
+        - paragraph [ref=e139]: 出版社名称：科学出版社
+        - paragraph [ref=e140]: 著作类别：编著
+        - paragraph [ref=e141]: 出版时间：2011-08
+        - paragraph [ref=e142]: 本人排名：其他
+        - paragraph [ref=e143]: 著作名称：免疫学技术及其应用
+        - paragraph [ref=e144]: 出版社名称：科学出版社
+        - paragraph [ref=e145]: 著作类别：专著
+        - paragraph [ref=e146]: 出版时间：2010-05
+        - paragraph [ref=e147]: 本人排名：其他
+        - paragraph [ref=e148]: 著作名称：药用高分子材料
+        - paragraph [ref=e149]: 出版社名称：人民卫生出版社
+        - paragraph [ref=e150]: 著作类别：专著
+        - paragraph [ref=e151]: 出版时间：2009-07
+        - paragraph [ref=e152]: 本人排名：其他
+        - paragraph [ref=e153]: 著作名称：支气管哮喘基础与临床
+        - paragraph [ref=e154]: 出版社名称：人民卫生出版社
+        - paragraph [ref=e155]: 著作类别：专著
+        - paragraph [ref=e156]: 出版时间：2006-08
+        - paragraph [ref=e157]: 本人排名：其他
+        - paragraph [ref=e158]: 著作名称：医学免疫学
+        - paragraph [ref=e159]: 出版社名称：人民卫生出版社
+        - paragraph [ref=e160]: 著作类别：教材
+        - paragraph [ref=e161]: 出版时间：2024-08
+        - paragraph [ref=e162]: 本人排名：其他
+    - generic [ref=e164]:
+      - generic [ref=e165]:
+        - generic [ref=e166]: 教学成果获奖情况
+        - generic [ref=e167] [cursor=pointer]: −
+      - generic [ref=e168]:
+        - paragraph [ref=e169]: 成果名称：激发学习动力，全面创新临床医学课程体系的探索与实践
+        - paragraph [ref=e170]: 奖项名称：国家级教学成果奖
+        - paragraph [ref=e171]: 奖励级别：国家级
+        - paragraph [ref=e172]: 获奖等级：二等奖
+        - paragraph [ref=e173]: 获奖年度：2018
+        - paragraph [ref=e174]: 本人排名：其他
+        - paragraph [ref=e175]: 成果名称：生物医学拔尖创新人才培养体系的构建与实践
+        - paragraph [ref=e176]: 奖项名称：浙江省教学成果奖
+        - paragraph [ref=e177]: 奖励级别：部省级
+        - paragraph [ref=e178]: 获奖等级：一等奖
+        - paragraph [ref=e179]: 获奖年度：2016
+        - paragraph [ref=e180]: 本人排名：第二名
+  - contentinfo [ref=e181]:
+    - generic [ref=e182]: 版权所有ⓒ中教智网 (北京) 信息技术有限公司

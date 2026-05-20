@@ -1,0 +1,15 @@
+[     343ms] [INFO] Download the Vue Devtools extension for a better development experience:
+  @ https://medicine.nbu.edu.cn/system/resource/vue/vue.js:9025
+[     344ms] [INFO] You are running Vue in development mode.
+Make sure to turn on production mode when deploying for production.
+See more tips at   @ https://medicine.nbu.edu.cn/system/resource/vue/vue.js:9034
+[     616ms] [WARNING] jQuery.Deferred exception: layui.type is not a function TypeError: layui.type is not a function
+    at t.render (https://medicine.nbu.edu.cn/system/resource/openapp/search/layui/layui.js:1:233098)
+    at HTMLDocument.<anonymous> (https://medicine.nbu.edu.cn/system/resource/openapp/search/layui/layui.js:1:234803)
+    at e (https://medicine.nbu.edu.cn/system/resource/js/jquery/jquery-latest.min.js:1:27028)
+    at https://medicine.nbu.edu.cn/system/resource/js/jquery/jquery-latest.min.js:1:27330 undefined @ https://medicine.nbu.edu.cn/system/resource/js/jquery/jquery-latest.min.js:0
+[     623ms] TypeError: layui.type is not a function
+    at t.render (https://medicine.nbu.edu.cn/system/resource/openapp/search/layui/layui.js:1:233098)
+    at HTMLDocument.<anonymous> (https://medicine.nbu.edu.cn/system/resource/openapp/search/layui/layui.js:1:234803)
+    at e (https://medicine.nbu.edu.cn/system/resource/js/jquery/jquery-latest.min.js:1:27028)
+    at https://medicine.nbu.edu.cn/system/resource/js/jquery/jquery-latest.min.js:1:27330

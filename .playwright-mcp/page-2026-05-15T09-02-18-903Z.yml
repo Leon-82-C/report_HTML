@@ -1,0 +1,394 @@
+- generic [ref=e2]:
+  - table [ref=e6]:
+    - rowgroup [ref=e7]:
+      - row "医学部" [ref=e8]:
+        - cell "医学部" [ref=e9]:
+          - link "医学部" [ref=e10] [cursor=pointer]:
+            - /url: http://medicine.nbu.edu.cn/
+            - img "医学部" [ref=e11]
+  - generic [ref=e17]: 研究生指导教师
+  - img [ref=e23]
+  - generic [ref=e25]:
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - img [ref=e28]
+        - link "首页" [ref=e29] [cursor=pointer]:
+          - /url: ../../index.htm
+        - text: "- -"
+        - link "博士生导师" [ref=e30] [cursor=pointer]:
+          - /url: bssds.htm
+        - text: "-"
+      - generic [ref=e32]: 博士生导师
+    - generic [ref=e36]:
+      - generic [ref=e37]:
+        - paragraph [ref=e39]: 临床医学
+        - generic [ref=e40]:
+          - list [ref=e41]:
+            - listitem [ref=e42]:
+              - link "王青青" [ref=e43] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=42513&ds_id=26002
+            - listitem [ref=e44]:
+              - link "刘昱" [ref=e45] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36393&ds_id=19682
+            - listitem [ref=e46]:
+              - link "贾伟" [ref=e47] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=42514&ds_id=26001
+            - listitem [ref=e48]:
+              - link "汪期明▲" [ref=e49] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36437&ds_id=19745
+          - list [ref=e50]:
+            - listitem [ref=e51]:
+              - link "马大青" [ref=e52] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=42233&ds_id=25181
+            - listitem [ref=e53]:
+              - link "陈安儿▲" [ref=e54] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37635&ds_id=21614
+            - listitem [ref=e55]:
+              - link "童向明▲" [ref=e56] [cursor=pointer]:
+                - /url: ../../info/1463/40730.htm
+            - listitem [ref=e57]:
+              - link "丁群力▲" [ref=e58] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36528&ds_id=20542
+          - list [ref=e59]:
+            - listitem [ref=e60]:
+              - link "郑四鸣▲" [ref=e61] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36866&ds_id=20850
+            - listitem [ref=e62]:
+              - link "盛立霞▲" [ref=e63] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36458&ds_id=19817
+            - listitem [ref=e64]:
+              - link "郑吉善▲" [ref=e65] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=42237&ds_id=25264
+            - listitem [ref=e66]:
+              - link "陆意▲" [ref=e67] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=35596&ds_id=19631
+          - list [ref=e68]:
+            - listitem [ref=e69]:
+              - link "季蕴辛▲" [ref=e70] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36803&ds_id=20788
+            - listitem [ref=e71]:
+              - link "徐开垒▲" [ref=e72] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=40668&ds_id=24494
+            - listitem [ref=e73]:
+              - link "马红映▲" [ref=e74] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36527&ds_id=20525
+            - listitem [ref=e75]:
+              - link "夏涛▲" [ref=e76] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=42238&ds_id=25248
+          - list [ref=e77]:
+            - listitem [ref=e78]:
+              - link "边学燕▲" [ref=e79] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37581&ds_id=21560
+            - listitem [ref=e80]:
+              - link "陆滢▲" [ref=e81] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36409&ds_id=19698
+            - listitem [ref=e82]:
+              - link "张玉琴▲" [ref=e83] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37207&ds_id=21186
+            - listitem [ref=e84]:
+              - link "叶红华▲" [ref=e85] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36499&ds_id=20109
+          - list [ref=e86]:
+            - listitem [ref=e87]:
+              - link "廉姜芳▲" [ref=e88] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36425&ds_id=19716
+            - listitem [ref=e89]:
+              - link "陈俊▲" [ref=e90] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36787&ds_id=20772
+            - listitem [ref=e91]:
+              - link "梁超▲" [ref=e92] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36812&ds_id=20796
+            - listitem [ref=e93]:
+              - link "梅劲▲" [ref=e94] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36974&ds_id=20958
+          - list [ref=e95]:
+            - listitem [ref=e96]:
+              - link "谢国民▲" [ref=e97] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37232&ds_id=21211
+            - listitem [ref=e98]:
+              - link "雍亮▲" [ref=e99] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=42239&ds_id=25245
+            - listitem [ref=e100]:
+              - link "崔巍1▲" [ref=e101] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37043&ds_id=21027
+            - listitem [ref=e102]:
+              - link "黄毅▲" [ref=e103] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37393&ds_id=21371
+          - list [ref=e104]:
+            - listitem [ref=e105]:
+              - link "潘宇宁▲" [ref=e106] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36443&ds_id=19762
+            - listitem [ref=e107]:
+              - link "樊恒▲" [ref=e108] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37190&ds_id=21169
+            - listitem [ref=e109]:
+              - link "季林丹" [ref=e110] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36366&ds_id=19657
+            - listitem [ref=e111]:
+              - link "徐佳" [ref=e112] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37177&ds_id=21156
+          - list [ref=e113]:
+            - listitem [ref=e114]:
+              - link "刘观燚*" [ref=e115] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36483&ds_id=19931
+            - listitem [ref=e116]:
+              - link "肖富辉" [ref=e117] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=42240&ds_id=25218
+            - listitem [ref=e118]:
+              - link "姜黎明" [ref=e119] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=39422&ds_id=23365
+            - listitem [ref=e120]:
+              - link "林铮▲" [ref=e121] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=40787&ds_id=24502
+          - list [ref=e122]:
+            - listitem [ref=e123]:
+              - link "郭智勇" [ref=e124] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36023&ds_id=20451
+            - listitem [ref=e125]:
+              - link "吴科荣▲" [ref=e126] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36835&ds_id=20819
+            - listitem [ref=e127]:
+              - link "励丽▲" [ref=e128] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36358&ds_id=19649
+            - listitem [ref=e129]:
+              - link "梁伟▲" [ref=e130] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37405&ds_id=21383
+          - list [ref=e131]:
+            - listitem [ref=e132]:
+              - link "钱国清▲" [ref=e133] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37041&ds_id=21025
+            - listitem [ref=e134]:
+              - link "徐宏彬▲" [ref=e135] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37571&ds_id=21550
+            - listitem [ref=e136]:
+              - link "欧阳桂芳▲" [ref=e137] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36460&ds_id=19824
+            - listitem [ref=e138]:
+              - link "陈夏▲" [ref=e139] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=40660&ds_id=24487
+          - list [ref=e140]:
+            - listitem [ref=e141]:
+              - link "严泽军▲" [ref=e142] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36448&ds_id=19778
+            - listitem [ref=e143]:
+              - link "魏鹏▲" [ref=e144] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36455&ds_id=19806
+            - listitem [ref=e145]:
+              - link "肖尊宇▲" [ref=e146] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=40667&ds_id=24555
+            - listitem [ref=e147]:
+              - link "孙杰▲" [ref=e148] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36445&ds_id=19768
+          - list [ref=e149]:
+            - listitem [ref=e150]:
+              - link "吴军华▲" [ref=e151] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36439&ds_id=19750
+            - listitem [ref=e152]:
+              - link "张晶▲" [ref=e153] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36859&ds_id=20843
+            - listitem [ref=e154]:
+              - link "蔡婕▲" [ref=e155] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37468&ds_id=21446
+            - listitem [ref=e156]:
+              - link "黄静▲" [ref=e157] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36431&ds_id=19729
+          - list [ref=e158]:
+            - listitem [ref=e159]:
+              - link "许烂漫▲" [ref=e160] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36948&ds_id=20932
+            - listitem [ref=e161]:
+              - link "徐国栋▲" [ref=e162] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36841&ds_id=20825
+            - listitem [ref=e163]:
+              - link "陈剑明*" [ref=e164] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36966&ds_id=20950
+            - listitem [ref=e165]:
+              - link "陈宏*" [ref=e166] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/collegespecial?college_id=5021&school_id=461
+          - list [ref=e167]:
+            - listitem [ref=e168]:
+              - link "胡勇*" [ref=e169] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36476&ds_id=19885
+            - listitem [ref=e170]:
+              - link "陆勤康▲" [ref=e171] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36404&ds_id=19693
+            - listitem [ref=e172]:
+              - link "许国章" [ref=e173] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36842&ds_id=20826
+            - listitem [ref=e174]:
+              - link "徐淑君" [ref=e175] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36388&ds_id=19677
+          - list [ref=e176]:
+            - listitem [ref=e177]:
+              - link "刘昊" [ref=e178] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37409&ds_id=21387
+            - listitem [ref=e179]:
+              - link "徐进" [ref=e180] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36401&ds_id=19690
+            - listitem [ref=e181]:
+              - link "金晓锋" [ref=e182] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37021&ds_id=21005
+            - listitem [ref=e183]:
+              - link "沈昊伟" [ref=e184] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36369&ds_id=19660
+          - list [ref=e185]:
+            - listitem [ref=e186]:
+              - link "储慧民▲" [ref=e187] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36470&ds_id=19859
+            - listitem [ref=e188]:
+              - link "蒋军辉▲" [ref=e189] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=35602&ds_id=19625
+            - listitem [ref=e190]:
+              - link "徐磊▲" [ref=e191] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36459&ds_id=19820
+            - listitem [ref=e192]:
+              - link "何文明▲" [ref=e193] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36798&ds_id=20783
+          - list [ref=e194]:
+            - listitem [ref=e195]:
+              - link "毛海蛟▲" [ref=e196] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36521&ds_id=20411
+            - listitem [ref=e197]:
+              - link "马琪▲" [ref=e198] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36449&ds_id=19781
+            - listitem [ref=e199]:
+              - link "郭菲▲" [ref=e200] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37386&ds_id=21364
+            - listitem [ref=e201]:
+              - link "沈韦羽▲" [ref=e202] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36822&ds_id=20806
+          - list [ref=e203]:
+            - listitem [ref=e204]:
+              - link "王欣*" [ref=e205] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36482&ds_id=19922
+            - listitem [ref=e206]:
+              - link "方迪峰" [ref=e207] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37794&ds_id=21773
+            - listitem [ref=e208]:
+              - link "阮列敏▲" [ref=e209] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36463&ds_id=19835
+            - listitem [ref=e210]:
+              - link "李宏▲" [ref=e211] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36422&ds_id=19711
+          - list [ref=e212]:
+            - listitem [ref=e213]:
+              - link "尹军" [ref=e214] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=35771&ds_id=20112
+            - listitem [ref=e215]:
+              - link "张林" [ref=e216] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=35764&ds_id=20034
+            - listitem [ref=e217]:
+              - link "崔翰斌▲" [ref=e218] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36462&ds_id=19831
+            - listitem [ref=e219]:
+              - link "彭兆祥▲" [ref=e220] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36424&ds_id=19715
+          - list [ref=e221]:
+            - listitem [ref=e222]:
+              - link "周文华▲" [ref=e223] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36383&ds_id=19672
+            - listitem [ref=e224]:
+              - link "叶国良▲" [ref=e225] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36359&ds_id=19650
+            - listitem [ref=e226]:
+              - link "邵国丰▲" [ref=e227] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36420&ds_id=19709
+            - listitem [ref=e228]:
+              - link "陆才德▲" [ref=e229] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36430&ds_id=19726
+          - list [ref=e230]:
+            - listitem [ref=e231]:
+              - link "侯昕" [ref=e232] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=37026&ds_id=21010
+            - listitem [ref=e233]:
+              - link "沈志森▲" [ref=e234] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36428&ds_id=19722
+            - listitem [ref=e235]:
+              - link "陈晓敏▲" [ref=e236] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36464&ds_id=19839
+            - listitem [ref=e237]:
+              - link "王闯" [ref=e238] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36365&ds_id=19656
+          - list [ref=e239]:
+            - listitem [ref=e240]:
+              - link "廖奇" [ref=e241] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36398&ds_id=19687
+            - listitem [ref=e242]:
+              - link "崔巍" [ref=e243] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36364&ds_id=19655
+            - listitem [ref=e244]:
+              - link "王钦文" [ref=e245] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36382&ds_id=24572
+            - listitem [ref=e246]:
+              - link "许素玲▲" [ref=e247] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36843&ds_id=20827
+          - list [ref=e248]:
+            - listitem [ref=e249]:
+              - link "曹超▲" [ref=e250] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=35598&ds_id=19629
+            - listitem [ref=e251]:
+              - link "陈晓薇" [ref=e252] [cursor=pointer]:
+                - /url: https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=36391&ds_id=19680
+      - generic [ref=e253]:
+        - paragraph [ref=e255]: 生物医学信息处理（信息与通信工程）
+        - list [ref=e257]
+        - generic [ref=e258]: 未作任何标注的为医学部导师；标注“▲”为直属附属医院导师；标注“*”为非直属附属医院、教学基地导师
+  - generic [ref=e259]:
+    - generic [ref=e262]: 快速入口 SHORTCUT
+    - generic [ref=e263]:
+      - link "大型仪器共享平台" [ref=e264] [cursor=pointer]:
+        - /url: http://dygx.nbu.edu.cn/
+        - img [ref=e265]
+        - generic [ref=e266]: 大型仪器共享平台
+      - link "基础医学院" [ref=e267] [cursor=pointer]:
+        - /url: https://basicmed.nbu.edu.cn/
+        - img [ref=e268]
+        - generic [ref=e269]: 基础医学院
+      - link "公共卫生学院" [ref=e270] [cursor=pointer]:
+        - /url: https://sph.nbu.edu.cn/
+        - img [ref=e271]
+        - generic [ref=e272]: 公共卫生学院
+      - link "实验动物中心" [ref=e273] [cursor=pointer]:
+        - /url: https://lac.nbu.edu.cn/
+        - img [ref=e274]
+        - generic [ref=e275]: 实验动物中心
+      - link "遗体捐献接受站" [ref=e276] [cursor=pointer]:
+        - /url: http://ytjx.nbu.edu.cn
+        - img [ref=e277]
+        - generic [ref=e278]: 遗体捐献接受站
+      - link "信息门户系统" [ref=e279] [cursor=pointer]:
+        - /url: http://47.100.28.23/CMS
+        - img [ref=e280]
+        - generic [ref=e281]: 信息门户系统
+      - link "地方服务平台" [ref=e282] [cursor=pointer]:
+        - /url: https://medicine.nbu.edu.cn/yxyweb/lmy.jsp?urltype=tree.TreeTempUrl&wbtreeid=1862
+        - img [ref=e283]
+        - generic [ref=e284]: 地方服务平台
+  - generic [ref=e285]:
+    - generic [ref=e286]: 相关链接
+    - generic [ref=e287]:
+      - list:
+        - listitem:
+          - link "宁波市卫生健康委员会" [ref=e288] [cursor=pointer]:
+            - /url: http://wjw.ningbo.gov.cn/
+        - listitem:
+          - link "宁波大学附属第一医院" [ref=e289] [cursor=pointer]:
+            - /url: http://www.nbdyyy.com/
+        - listitem:
+          - link "宁波大学附属李惠利医院" [ref=e290] [cursor=pointer]:
+            - /url: http://www.nblhlyy.com/
+        - listitem:
+          - link "宁波大学附属人民医院" [ref=e291] [cursor=pointer]:
+            - /url: https://www.nbyzyy.com/
+  - generic [ref=e293]:
+    - generic [ref=e294]:
+      - generic [ref=e295]:
+        - img [ref=e296]
+        - generic [ref=e297]:
+          - generic [ref=e298]: 地址：中国浙江宁波市江北区风华路818号
+          - generic [ref=e299]: 邮编：315211
+          - generic [ref=e300]: 电话：+86-574-87600674
+      - img [ref=e302]
+    - generic [ref=e303]:
+      - text: 版权所有 © 宁波大学医学部
+      - text: 技术支持：宁波甬讯通信息科技有限公司

@@ -1,0 +1,3 @@
+[     816ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://zhaosheng.eol.cn/favicon.ico:0
+[  126772ms] [ERROR] Access to fetch at 'https://medicine.nbu.edu.cn/info/1463/40730.htm' from origin 'https://zhaosheng.eol.cn' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. @ https://zhaosheng.eol.cn/11646/tutors/index/daoshidetail?school_id=461&m_id=42513&ds_id=26002:0
+[  126774ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://medicine.nbu.edu.cn/info/1463/40730.htm:0
