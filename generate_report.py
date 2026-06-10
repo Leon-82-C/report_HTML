@@ -392,16 +392,26 @@ class ReportGenerator:
 <p class="name_table">{caption_html}</p>'''
 
         # 生成分页控件
+        init_start = 1
+        init_end = min(max_rows, total_rows)
+        # 服务端预渲染页码
+        page_nums_html = ''
+        if total_pages > 1:
+            visible_end = min(total_pages, 5)
+            for p in range(1, visible_end + 1):
+                cls = 'page-num active' if p == 1 else 'page-num'
+                page_nums_html += f'<span class="{cls}" onclick="goToPage(\'{table_id}\', {p})">{p}</span>'
         pagination = f'''<div class="table-pagination" id="{table_id}_pagination">
-            <span class="pagination-info">共 {total_rows} 行，显示 1-{min(max_rows, total_rows)} 行</span>
+            <span class="pagination-info">共 {total_rows} 行，显示 {init_start}-{init_end} 行</span>
             <div class="pagination-controls">
-                <button class="btn btn-sm btn-primary" onclick="goToPage('{table_id}', 1)" disabled>首页</button>
-                <button class="btn btn-sm btn-primary" onclick="prevPage('{table_id}')" disabled>上一页</button>
-                <span class="page-info"><span id="{table_id}_current">1</span> / {total_pages}</span>
-                <button class="btn btn-sm btn-primary" onclick="nextPage('{table_id}')">下一页</button>
-                <button class="btn btn-sm btn-primary" onclick="goToPage('{table_id}', 999999)">末页</button>
+                <span class="page-nav prev-nav disabled" onclick="prevPage('{table_id}')">Prev</span>
+                <span class="page-arrow page-arrow-prev disabled" onclick="prevPage('{table_id}')">&lt;</span>
+                <span class="page-nums" id="{table_id}_pageNums">【page_nums_placeholder】</span>
+                <span class="page-arrow page-arrow-next" onclick="nextPage('{table_id}')">&gt;</span>
+                <span class="page-nav next-nav" onclick="nextPage('{table_id}')">Next</span>
             </div>
         </div>'''
+        pagination = pagination.replace('【page_nums_placeholder】', page_nums_html)
 
         # 将所有行数据存储在data属性中供JS使用
         all_rows_data = []
@@ -452,6 +462,8 @@ class ReportGenerator:
     window.tableSearchTerm['{table_id}'] = '';
     window.activeFilters = window.activeFilters || {{}};
     window.activeFilters['{table_id}'] = [];
+    window._tableMeta = window._tableMeta || {{}};
+    window._tableMeta['{table_id}'] = {{ totalRows: {total_rows}, maxRows: {max_rows} }};
 </script>'''
     
     def _group_images_by_type(self, images):
@@ -690,6 +702,9 @@ class ReportGenerator:
             if f['name'] == 'clean_summary.csv':
                 df = self.read_csv(f['path'])
                 if df is not None:
+                    # 数值列保留两位小数
+                    numeric_cols = df.select_dtypes(include=['float64', 'float32']).columns
+                    df[numeric_cols] = df[numeric_cols].round(2)
                     # 获取CSV文件的相对路径
                     rel_path = self.get_csv_relative_path(f['path'])
                     html += self.generate_table_html(df, "Clean Summary 数据概览", relative_path=rel_path)
@@ -727,6 +742,9 @@ class ReportGenerator:
             if df is not None:
                 # 添加Grna_mean_depth、Max_Depth、Median_depth列
                 df = self._add_depth_statistics(df)
+                # 数值列保留两位小数
+                numeric_cols = df.select_dtypes(include=['float64', 'float32']).columns
+                df[numeric_cols] = df[numeric_cols].round(2)
                 # 获取CSV文件的相对路径
                 rel_path = self.get_csv_relative_path(str(f))
                 html += self.generate_table_html(df, f.name.replace('.csv', '') + " 数据概览", relative_path=rel_path)
@@ -802,11 +820,16 @@ class ReportGenerator:
         files = list(self.data_dir.glob('correlation.csv'))
         if not files:
             return ''
-            
+
         html = '<h3>样本相关性分析</h3>'
         for f in files:
             df = self.read_csv(str(f))
             if df is not None:
+                # 将Unnamed列名替换为Sample
+                df = df.rename(columns=lambda c: 'Sample' if str(c).startswith('Unnamed') else c)
+                # 数值列保留两位小数
+                numeric_cols = df.select_dtypes(include=['float64', 'float32']).columns
+                df[numeric_cols] = df[numeric_cols].round(2)
                 # 获取CSV文件的相对路径
                 rel_path = self.get_csv_relative_path(str(f))
                 html += self.generate_table_html(df, "样本间相关性矩阵", relative_path=rel_path)
@@ -923,7 +946,7 @@ class ReportGenerator:
     
     def _get_style_css(self):
         """获取style.css内容"""
-        return '''/* ========== 封面页：独立窄于正文容器；标题与插图紧接文档流，无大块留白 ========== */
+        return '''/* ========== 封面页：宽屏横版，左文右图布局 ========== */
 .report-cover {
     width: 100%;
     background-color: #fff;
@@ -931,19 +954,19 @@ class ReportGenerator:
     page-break-after: always;
     box-sizing: border-box;
 }
-/* 封面专用内容宽：小于 .report-container(1200px)，正文不受影响 */
+/* 封面专用内容宽：与正文容器一致 1200px，适配宽屏横版 */
 .report-cover-inner {
-    max-width: 920px;
+    max-width: 1200px;
     margin: 0 auto;
     width: 100%;
     box-sizing: border-box;
-    padding: 0 12px;
+    padding: 0 24px;
 }
 
-/* 顶部：左侧 logo.png，右侧协议编号（生成时预填，只读纯文本） */
+/* 顶部：左侧 logo.png */
 .cover-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: flex-start;
     padding: 20px 0 12px;
     background: #ffffff;
@@ -956,45 +979,40 @@ class ReportGenerator:
     display: block;
     object-fit: contain;
 }
-/* 主体：纵向堆叠，插图紧跟标题，仅保留可控小间距 */
+/* 主体：横版左右布局，左文右图 */
 .cover-body {
     background-color: #ffffff;
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     padding: 0 0 8px;
+    gap: 40px;
+    min-height: 420px;
 }
+/* 左侧：标题+红标，统一左对齐 */
 .cover-body-upper {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
+    align-items: flex-start;
+    justify-content: center;
+    flex: 0 0 auto;
     padding: 0;
     margin-bottom: 0;
     box-sizing: border-box;
 }
-/* 参考图：图形内容上沿贴近「分析报告」红标，并略重叠 */
-.cover-artwork {
-    width: 100%;
-    height: auto;
-    display: block;
-    margin-top: clamp(-4px, -0.8vh, -16px);
-    margin-bottom: 0;
-    object-fit: contain;
-    object-position: center top;
-}
 .cover-center-block {
-    text-align: center;
-    width: 100%;
+    text-align: left;
+    width: auto;
     max-width: 100%;
-    margin-top: clamp(72px, 12vh, 148px);
+    margin-top: 0;
     margin-bottom: 0;
     padding-top: 0;
     padding-bottom: 0;
 }
 .cover-main-title {
     margin: 0 0 0.14em 0;
-    font-size: clamp(72px, 12vw, 124px);
+    font-size: clamp(56px, 7vw, 100px);
     font-weight: 800;
     color: #111111;
     letter-spacing: 0.04em;
@@ -1007,7 +1025,7 @@ class ReportGenerator:
     margin-bottom: 0;
     padding: 0.6em 1.8em;
     min-width: 0;
-    font-size: clamp(20px, 3vw, 32px);
+    font-size: clamp(18px, 2.5vw, 28px);
     font-weight: 700;
     color: #ffffff;
     background: #d81e31;
@@ -1015,19 +1033,61 @@ class ReportGenerator:
     letter-spacing: 0.35em;
     text-indent: 0.35em;
 }
+/* 右侧：背景插画，整体位于画面右半部分 */
+.cover-artwork {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 55%;
+    height: auto;
+    display: block;
+    margin-top: 0;
+    margin-bottom: 0;
+    object-fit: contain;
+    object-position: center center;
+}
+/* 左下角：协议编号 */
+.cover-footer {
+    padding: 0 0 16px;
+    background: #ffffff;
+}
+.cover-protocol {
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    letter-spacing: 0.02em;
+}
 
 @media (max-width: 768px) {
     .report-cover-inner {
-        padding: 0 8px;
+        padding: 0 16px;
+        max-width: 100%;
     }
     .cover-header {
         padding: 16px 0 10px;
     }
+    /* 小屏回退为纵向堆叠 */
+    .cover-body {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+        min-height: auto;
+    }
+    .cover-body-upper {
+        align-items: flex-start;
+    }
+    .cover-center-block {
+        text-align: left;
+        margin-top: 16px;
+    }
     .cover-main-title {
         font-size: clamp(42px, 10vw, 72px);
     }
-    .cover-center-block {
-        margin-top: clamp(32px, 7vh, 72px);
+    .cover-artwork {
+        max-width: 100%;
+        width: 100%;
+    }
+    .cover-protocol {
+        font-size: 15px;
     }
 }
 
@@ -1371,7 +1431,7 @@ h2.section-title-modern .num-box {
 }
 
 .report-section h3 {
-    color: #da1e33;
+    color: #222;
     font-size: 18px;
     margin: 20px 0 15px 0;
     padding-left: 10px;
@@ -2333,8 +2393,12 @@ hr {
 }
 
 /* 列排序指示器 */
+th {
+    position: relative;
+}
 th .sort-indicator {
-    margin-left: 5px;
+    position: absolute;
+    margin-left: 4px;
     opacity: 0.3;
 }
 
@@ -2354,43 +2418,95 @@ th.sorted-desc .sort-indicator::before {
     color: #da1e33;
 }
 
-/* 表格分页样式 */
+/* 表格分页样式 —— 新版精简风格 */
 .table-pagination {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 10px 15px;
-    background: #f8f9fa;
+    background: #f5f5f5;
     border-radius: 4px;
     margin-top: 10px;
 }
-    border: 1px solid #dee2e6;
-    border-top: none;
-    border-radius: 0 0 4px 4px;
-    margin-top: -10px;
-}
 
 .pagination-info {
-    color: #666;
+    color: #888;
     font-size: 13px;
 }
 
 .pagination-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
-.pagination-controls .btn {
-    padding: 4px 12px;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-    .page-info {
-    color: #333;
+/* Prev / Next 文本按钮 */
+.page-nav {
     font-size: 13px;
-    margin: 0 10px;
+    color: #555;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 4px;
+}
+.page-nav:hover {
+    color: #222;
+}
+.page-nav.disabled {
+    color: #bbb;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* < > 箭头 */
+.page-arrow {
+    font-size: 14px;
+    color: #555;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 4px;
+    font-family: monospace;
+}
+.page-arrow:hover {
+    color: #222;
+}
+.page-arrow.disabled {
+    color: #bbb;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* 页码数字容器 */
+.page-nums {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* 单个页码 */
+.page-num {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 28px;
+    height: 28px;
+    font-size: 13px;
+    color: #555;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+.page-num:hover {
+    color: #222;
+    background: #e8e8e8;
+}
+
+/* 当前激活页码：浅灰蓝方块 + 红色数字 */
+.page-num.active {
+    background: #e3edf5;
+    color: #da1e33;
+    font-weight: 600;
+    cursor: default;
 }
 
 /* 现代版表格工具栏容器 */
@@ -2467,7 +2583,7 @@ th.sorted-desc .sort-indicator::before {
 
 /* 表格标题及下载链接样式 */
 .name_table {
-    margin: 15px 0 5px 0;
+    margin: 10px 0 2px 0;
     text-align: left;
 }
 
@@ -2482,12 +2598,15 @@ th.sorted-desc .sort-indicator::before {
 }
 
 .table-caption-link .download-text {
-    border-bottom: 1px solid #888888;
+    text-decoration: underline;
+    text-decoration-color: #cccccc;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
 }
 
 .table-caption-link:hover .download-text {
     color: #da1e33;
-    border-bottom-color: #da1e33;
+    text-decoration-color: #da1e33;
 }
 
 .table-caption-link .download-icon {
@@ -2977,7 +3096,7 @@ function updateSortIndicators(tableId, colIndex, sortDir) {
 function updatePaginationDisplay(tableId) {
     var tbody = document.getElementById(tableId + '_body');
     if (!tbody) return;
-    
+
     var tr = tbody.getElementsByTagName('tr');
     var visibleCount = 0;
     for (var i = 0; i < tr.length; i++) {
@@ -2985,22 +3104,72 @@ function updatePaginationDisplay(tableId) {
             visibleCount++;
         }
     }
-    
+
+    var data = window.tableData[tableId];
+    var filteredData = window.tableFilteredData[tableId];
+    var displayData = filteredData || data;
+    var totalRows = displayData ? displayData.length : 0;
+    var meta = window._tableMeta && window._tableMeta[tableId];
+    var maxRows = (meta ? meta.maxRows : null) || window.tableMaxRows[tableId] || 10;
+    var totalPages = Math.ceil(totalRows / maxRows) || 1;
+    var current = window.tablePage[tableId] || 1;
+    if (current > totalPages) current = totalPages;
+    if (current < 1) current = 1;
+
     var pagination = document.getElementById(tableId + '_pagination');
     if (!pagination) return;
-    
+
+    // 更新左侧信息
     var infoSpan = pagination.querySelector('.pagination-info');
     if (infoSpan) {
-        var totalRows = window.tableFilteredData[tableId] ? 
-            window.tableFilteredData[tableId].length : 
-            (window.tableData[tableId] ? window.tableData[tableId].length : 0);
-        
-        if (window.tableFilteredData[tableId]) {
-            infoSpan.textContent = `共 ${totalRows} 行，筛选出 ${visibleCount} 行`;
+        if (filteredData) {
+            infoSpan.textContent = '筛选 ' + totalRows + ' 行';
         } else {
-            infoSpan.textContent = `共 ${totalRows} 行，显示 ${visibleCount} 行`;
+            infoSpan.textContent = '共 ' + totalRows + ' 行';
         }
     }
+
+    // 更新页码和按钮状态
+    if (typeof renderPageNumbers === 'function') {
+        renderPageNumbers(tableId, totalPages, current);
+    }
+    var prevNav = pagination.querySelector('.prev-nav');
+    var prevArrow = pagination.querySelector('.page-arrow-prev');
+    var nextArrow = pagination.querySelector('.page-arrow-next');
+    var nextNav = pagination.querySelector('.next-nav');
+    if (prevNav) prevNav.classList.toggle('disabled', current <= 1);
+    if (prevArrow) prevArrow.classList.toggle('disabled', current <= 1);
+    if (nextArrow) nextArrow.classList.toggle('disabled', current >= totalPages);
+    if (nextNav) nextNav.classList.toggle('disabled', current >= totalPages);
+}
+
+function renderPageNumbers(tableId, totalPages, current) {
+    var container = document.getElementById(tableId + '_pageNums');
+    if (!container) return;
+
+    if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    // 计算显示的页码范围（最多5个）
+    var start = Math.max(1, current - 2);
+    var end = Math.min(totalPages, current + 2);
+    // 调整使始终显示5个（如果总数足够）
+    if (end - start < 4) {
+        if (start === 1) {
+            end = Math.min(totalPages, start + 4);
+        } else {
+            start = Math.max(1, end - 4);
+        }
+    }
+
+    var html = '';
+    for (var i = start; i <= end; i++) {
+        var cls = (i === current) ? 'page-num active' : 'page-num';
+        html += '<span class=\"' + cls + '\" onclick=\"goToPage(\\'' + tableId + '\\', ' + i + ')\">' + i + '</span>';
+    }
+    container.innerHTML = html;
 }
 
 function goToPage(tableId, pageNum) {
@@ -3010,8 +3179,9 @@ function goToPage(tableId, pageNum) {
     var filteredData = window.tableFilteredData[tableId];
     var displayData = filteredData || data;
 
-    var maxRows = window.tableMaxRows[tableId] || 10;
-    var totalPages = Math.ceil(displayData.length / maxRows);
+    var meta = window._tableMeta && window._tableMeta[tableId];
+    var maxRows = (meta ? meta.maxRows : null) || window.tableMaxRows[tableId] || 10;
+    var totalPages = Math.ceil(displayData.length / maxRows) || 1;
 
     // 如果当前页超出范围，调整到最后一页
     if (pageNum > totalPages) {
@@ -3033,19 +3203,36 @@ function goToPage(tableId, pageNum) {
     // 更新页码
     window.tablePage[tableId] = pageNum;
 
-    var currentSpan = document.getElementById(tableId + '_current');
-    if (currentSpan) {
-        currentSpan.textContent = pageNum;
+    // 渲染页码按钮
+    if (typeof renderPageNumbers === 'function') {
+        renderPageNumbers(tableId, totalPages, pageNum);
     }
 
-    // 动态更新页码显示
-    var pageInfo = document.querySelector('#' + tableId + '_pagination .page-info');
-    if (pageInfo) {
-        pageInfo.innerHTML = '<span id="' + tableId + '_current">' + pageNum + '</span> / ' + totalPages;
+    // 更新 Prev/Next 和箭头的禁用状态
+    var pagination = document.getElementById(tableId + '_pagination');
+    if (pagination) {
+        var prevNav = pagination.querySelector('.prev-nav');
+        var prevArrow = pagination.querySelector('.page-arrow-prev');
+        var nextArrow = pagination.querySelector('.page-arrow-next');
+        var nextNav = pagination.querySelector('.next-nav');
+        if (prevNav) prevNav.classList.toggle('disabled', pageNum === 1);
+        if (prevArrow) prevArrow.classList.toggle('disabled', pageNum === 1);
+        if (nextArrow) nextArrow.classList.toggle('disabled', pageNum >= totalPages);
+        if (nextNav) nextNav.classList.toggle('disabled', pageNum >= totalPages);
     }
 
-    // 更新按钮状态
-    updatePaginationButtons(tableId, totalPages);
+    // 更新左侧信息
+    var infoSpan = pagination ? pagination.querySelector('.pagination-info') : null;
+    if (infoSpan) {
+        var totalRows = filteredData ? filteredData.length : (data ? data.length : 0);
+        var s = (pageNum - 1) * maxRows + 1;
+        var e = Math.min(pageNum * maxRows, totalRows);
+        if (filteredData) {
+            infoSpan.textContent = '筛选 ' + totalRows + ' 行，显示 ' + s + '-' + e + ' 行';
+        } else {
+            infoSpan.textContent = '共 ' + totalRows + ' 行，显示 ' + s + '-' + e + ' 行';
+        }
+    }
 
     // 保持滚动位置
     if (event) {
@@ -3056,43 +3243,19 @@ function goToPage(tableId, pageNum) {
 
 function prevPage(tableId) {
     var current = window.tablePage[tableId] || 1;
-    goToPage(tableId, current - 1);
+    if (current > 1) goToPage(tableId, current - 1);
 }
 
 function nextPage(tableId) {
+    var data = window.tableData[tableId];
+    var filteredData = window.tableFilteredData[tableId];
+    var displayData = filteredData || data;
+    if (!displayData) return;
+    var meta = window._tableMeta && window._tableMeta[tableId];
+    var maxRows = (meta ? meta.maxRows : null) || window.tableMaxRows[tableId] || 10;
+    var totalPages = Math.ceil(displayData.length / maxRows) || 1;
     var current = window.tablePage[tableId] || 1;
-    goToPage(tableId, current + 1);
-}
-
-function updatePaginationButtons(tableId, totalPages) {
-    var current = window.tablePage[tableId] || 1;
-    var pagination = document.getElementById(tableId + '_pagination');
-    if (!pagination) return;
-    
-    var buttons = pagination.querySelectorAll('.pagination-controls .btn');
-    if (buttons.length >= 4) {
-        buttons[0].disabled = (current === 1);  // 首页
-        buttons[1].disabled = (current === 1);  // 上一页
-        buttons[2].disabled = (current === totalPages);  // 下一页
-        buttons[3].disabled = (current === totalPages);  // 末页
-    }
-    
-    // 更新显示信息
-    var infoSpan = pagination.querySelector('.pagination-info');
-    if (infoSpan) {
-        var filteredData = window.tableFilteredData[tableId];
-        var data = window.tableData[tableId];
-        var totalRows = filteredData ? filteredData.length : (data ? data.length : 0);
-        var maxRows = window.tableMaxRows[tableId] || 10;
-        var start = (current - 1) * maxRows + 1;
-        var end = Math.min(current * maxRows, totalRows);
-        
-        if (filteredData) {
-            infoSpan.textContent = `共 ${totalRows} 行，筛选出 ${filteredData.length} 行，显示 ${start}-${Math.min(end, filteredData.length)} 行`;
-        } else {
-            infoSpan.textContent = `共 ${totalRows} 行，显示 ${start}-${end} 行`;
-        }
-    }
+    if (current < totalPages) goToPage(tableId, current + 1);
 }
 
 // 工具提示初始化
@@ -3570,6 +3733,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         bg_mime = getattr(self, 'cover_bg_mime', 'image/jpeg')
         bg_src = f"data:{bg_mime};base64,{self.cover_bg_base64}" if self.cover_bg_base64 else ""
         logo_display = 'block' if self.cover_logo_base64 else 'none'
+        protocol_text = f"协议编号：{self.protocol_number}" if self.protocol_number else "协议编号：****"
 
         html += f'''
         <div class="report-cover">
@@ -3589,6 +3753,10 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 </div>
                 <img src="{bg_src}" alt="" class="cover-artwork">
             </div>
+
+            <div class="cover-footer">
+                <span class="cover-protocol">{protocol_text}</span>
+            </div>
             </div>
         </div>
 '''
@@ -3601,10 +3769,6 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         <div class="report-meta-row">
             <span class="report-meta-label">项目编号</span>
             <span class="report-meta-value">{self.project_id}</span>
-        </div>
-        <div class="report-meta-row">
-            <span class="report-meta-label">协议编号</span>
-            <span class="report-meta-value">{self.protocol_number}</span>
         </div>
         <div class="report-meta-row">
             <span class="report-meta-label">数据类型</span>
@@ -3705,12 +3869,15 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         
         return html
     
-    def _generate_section(self, section_id, section_title, content):
+    def _generate_section(self, section_id, section_title, content, use_num_box=True):
         """生成章节HTML并分离数字与标题文本"""
         # 将 "1 项目摘要" 拆分为 "1" 和 "项目摘要"
         parts = section_title.split(' ', 1)
         if len(parts) == 2 and parts[0].isdigit():
-            num_html = f'<span class="num-box">{parts[0]}</span>'
+            if use_num_box:
+                num_html = f'<span class="num-box">{parts[0]}</span>'
+            else:
+                num_html = f'{parts[0]} '
             text_html = parts[1]
         else:
             # 兼容没有数字前缀的标题
@@ -3721,7 +3888,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 <div class="report-section-wrap">
 <hr />
 <section id="{section_id}" class="report-section">
-    <h2 class="section-title-modern">{num_html}{text_html}</h2>
+    <h2 class="section-title-modern">{num_html}{" " if num_html else ""}{text_html}</h2>
     {content}
 </section>
 </div>
@@ -3746,7 +3913,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         <h3>实验流程</h3>
 
-        <h4>1.1 文库制备</h4>
+        <h4 style="color: #da1e33;">1.1 文库制备</h4>
         <p class="para-no-indent">
             DNA样品经DNA片段化(Shear)、末端补平(End repair)、片段3端加A尾(Add 3'A Tail)、连接接头(Ligate Adapt-ers)、片段筛选(Clean)、PCR扩增(Enrich with PCR)、片段筛选(Clean)、PCR产物质检(QC)等步骤构建形成Illumina平台高通量测序文库。
         </p>
@@ -3754,7 +3921,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             <img src="images/flute.png" alt="文库制备流程图" style="max-height: 500px;">
         </div>
 
-        <h4>1.2 测序</h4>
+        <h4 style="color: #da1e33;">1.2 测序</h4>
         <p class="para-no-indent">
             Illumina平台上机测序。fastq是测序数据下机格式，其中包含测序序列(reads)的序列信息，及其对应的测序质量信息。fastq格式文件中每个read由四行描述，如下：
         </p>
@@ -3777,7 +3944,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             </p>
         </div>
 
-        <h4>1.3 数据分析</h4>
+        <h4 style="color: #da1e33;">1.3 数据分析</h4>
         <p class="para-no-indent">
             本报告使用MAGeCKFlute进行CRISPR文库筛选数据的分析。MAGeCKFlute是一个综合性的CRISPR筛选数据分析工具，整合了MAGeCK和MAGeCKFlute的功能，能够进行sgRNA级别的质量控制、基因水平的阳性/阴性筛选、以及下游富集分析。
         </p>
@@ -3812,7 +3979,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             <li>随着测序的进行，错误率会升高，测序质量降低，这是由于测试过程中荧光基团的不完全切割和de-phasing引起荧光信号衰减。</li>
         </ul>
 
-        <h4>质量分数与错误率换算关系</h4>
+        <h4 style="border-left: 4px solid #da1e33; padding-left: 10px; color: #222;">质量分数与错误率换算关系</h4>
         <p class="para-no-indent">
             如果碱基的质量分数用Q表示，识别错误率用P表示，则碱基的质量分数和错误率能用以下公式表示：
         </p>
@@ -3843,11 +4010,11 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             测序得到的原始测序序列，里面含有带接头的、低质量的reads。为了保证信息分析质量，需要对raw reads进行精细过滤，得到clean reads，后续分析都基于clean reads进行。
         </p>
 
-        <h4>数据处理步骤</h4>
-        <ol class="overview-list" style="list-style-type: decimal;">
-            <li>去除长度小于50的reads对；</li>
-            <li>reads中N碱基的比例大于10%时，需要去除此对reads；</li>
-            <li>去除Q20小于80%的reads对（Q20指reads的碱基质量分数大于等于20）。</li>
+        <h3>数据处理步骤：</h3>
+        <ol style="list-style-type: decimal; margin: 10px 0 10px 0; padding-left: 1.8em; line-height: 1.9; color: #3E3A39;">
+            <li style="margin-bottom: 6px;">去除长度小于50的reads对；</li>
+            <li style="margin-bottom: 6px;">reads中N碱基的比例大于10%时，需要去除此对reads；</li>
+            <li style="margin-bottom: 6px;">去除Q20小于80%的reads对（Q20指reads的碱基质量分数大于等于20）。</li>
         </ol>
 
         <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
@@ -4161,7 +4328,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                     if sgrna_summary_rel_path:
                         break
 
-                html += '<h3>sgRNA Summary</h3>'
+                html += '<h3>sgRNA 统计汇总</h3>'
                 html += self.generate_table_html(df, f"{file_stem} 数据", relative_path=sgrna_summary_rel_path, enable_search=True, enable_filter=True)
         
         # 添加sgRNA表格字段说明
@@ -4330,7 +4497,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                         # 获取CSV文件的相对路径
                         rel_path = self.get_csv_relative_path(str(go_file))
                         # 添加GO子类标题用于导航
-                        html += f'<h4>{go_title}</h4>'
+                        html += f'<h4 style="color: #222; font-weight: normal; border-left: 4px solid #da1e33; padding-left: 10px; margin-bottom: 20px;">{go_title}</h4>'
                         html += self.generate_table_html(df_display, go_title, max_rows=enrichment_max_rows, relative_path=rel_path)
                         # 只在最后一个GO表格后添加字段说明
                         if i == len(go_files) - 1:

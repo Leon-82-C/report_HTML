@@ -5,7 +5,12 @@
       "mcp__playwright__browser_console_messages",
       "mcp__playwright__browser_tabs",
       "mcp__playwright__browser_snapshot",
-      "mcp__playwright__browser_evaluate"
+      "mcp__playwright__browser_evaluate",
+      "Bash(python *)",
+      "Bash(ls data_dir/)",
+      "Bash(ls *.csv)",
+      "Bash(node --check _test_common.js)",
+      "Read(//e/work/CRISPR文库分析/MAGeCKFlute/MAGeCKFlute_CRK26-159-2/**)"
     ]
   }
 }
