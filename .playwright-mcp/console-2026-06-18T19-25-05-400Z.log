@@ -1,0 +1,17 @@
+[    1507ms] [LOG] Running frontend commit 438e180adbba8d093497ac0f6058275678c1aa7f @ https://www.figma.com/proto/jbHf27NL5IMYVZJga2dC4K/ubigene?node-id=5534-971&t=agdhRPddCvGnKpw1-0&scaling=min-zoom&content-scaling=fixed&page-id=388%3A903&starting-point-node-id=1573%3A467&show-proto-sidebar=1:552
+[    2576ms] [WARNING] Statsig is not ready to log exposures, will retry in 1 seconds @ https://www.figma.com/webpack-artifacts/assets/vendor-core-3c2297e246c47bfc.min.js.br:53
+[    2690ms] [LOG] [import] git: 7fe4680a8c57f029d1bb9d93977efca34050d936, stamp: 61A4C8F178556DC2 @ https://www.figma.com/webpack-artifacts/assets/vendor-core-3c2297e246c47bfc.min.js.br:53
+[    2970ms] [INFO] [PrototypeLib] Booting... (emscripten version 4.0.21) @ https://www.figma.com/webpack-artifacts/assets/vendor-core-3c2297e246c47bfc.min.js.br:53
+[    2999ms] [INFO] [GPU] graphicsAPI:"WebGL 2", vendor:"Google Inc. (Intel)", renderer:"ANGLE (Intel, Intel(R) UHD Graphics 730 (0x00004682) Direct3D11 vs_5_0 ps_5_0, D3D11)" version:"OpenGL ES 2.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))" @ https://www.figma.com/webpack-artifacts/assets/vendor-core-3c2297e246c47bfc.min.js.br:53
+[    3030ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://www.figma.com/api/statsig/v1_ruleset:0
+[    3031ms] [ERROR] Failed to fetch v1 ruleset: w: XHR for "/api/statsig/v1_ruleset" failed with status 401
+    at N (https://www.figma.com/webpack-artifacts/assets/1447-9c562ba4b24ae134.min.js.br:1388:11332)
+    at async Object.O [as get] (https://www.figma.com/webpack-artifacts/assets/1447-9c562ba4b24ae134.min.js.br:1388:11714)
+    at async https://www.figma.com/webpack-artifacts/assets/1447-9c562ba4b24ae134.min.js.br:1029:255215
+    at async p.validate (https://www.figma.com/webpack-artifacts/assets/1447-9c562ba4b24ae134.min.js.br:1368:5041)
+    at async y (https://www.figma.com/webpack-artifacts/assets/7030-7ec025066b34c728.min.js.br:155:822875)
+    at async f (https://www.figma.com/webpack-artifacts/assets/7030-7ec025066b34c728.min.js.br:155:822079)
+    at async Object.write (https://www.figma.com/webpack-artifacts/assets/7030-7ec025066b34c728.min.js.br:155:821698) @ https://www.figma.com/webpack-artifacts/assets/vendor-core-3c2297e246c47bfc.min.js.br:53
+[    3550ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ https://browser-intake-datadoghq.com/api/v2/rum:0
+[    5472ms] [INFO] [Sprigma] Sprig SDK is ready @ https://www.figma.com/webpack-artifacts/assets/vendor-core-3c2297e246c47bfc.min.js.br:53
+[    9465ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://www.figma.com/api/files/jbHf27NL5IMYVZJga2dC4K/prototype/view:0

@@ -1,0 +1,72 @@
+- generic [active]:
+  - generic:
+    - generic:
+      - generic:
+        - generic:
+          - generic [ref=e26]:
+            - region "Prototype controls" [ref=e27]:
+              - generic [ref=e28]:
+                - button "Skip to content" [ref=e30]
+                - link "File browser" [ref=e32] [cursor=pointer]:
+                  - /url: /
+                  - img [ref=e34]
+                - button "Close flows list" [ref=e125]:
+                  - img
+                - button "Comment" [ref=e40]:
+                  - img
+              - heading "ubigene" [level=1] [ref=e42]
+              - generic [ref=e43]:
+                - generic [ref=e45]:
+                  - generic [ref=e47]:
+                    - button "Follow" [ref=e48]
+                    - generic [ref=e50]:
+                      - img [ref=e51]
+                      - img [ref=e56]
+                  - generic [ref=e58]:
+                    - button "Follow 梁文" [ref=e59]
+                    - img [ref=e62]
+                - generic [ref=e67]:
+                  - button "Log in or create account" [ref=e136]:
+                    - generic:
+                      - generic:
+                        - generic: Log in or create account
+                  - button "Continue with Google" [ref=e71]:
+                    - generic:
+                      - generic:
+                        - img
+                      - generic: Continue with Google
+                - button "Options" [ref=e73]:
+                  - img
+                - button "Enter full screen (F)" [ref=e74]:
+                  - img
+            - generic [ref=e75]:
+              - navigation "Flows" [ref=e77]:
+                - generic [ref=e78]:
+                  - generic [ref=e79]:
+                    - generic [ref=e80]:
+                      - generic [ref=e81]: Flows
+                      - button "Close" [ref=e82]:
+                        - img [ref=e83]
+                    - generic [ref=e126]:
+                      - link "Flow 1" [ref=e128]:
+                        - img [ref=e130]
+                        - generic [ref=e132]: Flow 1
+                      - link "Flow 2" [ref=e134]:
+                        - generic [ref=e135]: Flow 2
+                  - region "Flow description" [ref=e92]:
+                    - paragraph [ref=e101]: No description
+              - generic [ref=e103]:
+                - generic [ref=e104]:
+                  - main:
+                    - paragraph [ref=e105]: Screenreader support is currently disabled. To enable it, use the Accessibility settings from the Options menu.
+                - generic:
+                  - navigation "Pages":
+                    - generic:
+                      - button "Restart":
+                        - img
+                        - text: Restart
+                        - generic: R
+              - text: Give feedback, ask a question, or just leave a note of appreciation. Click anywhere in the file to leave a comment.
+          - group [ref=e20]:
+            - alert [ref=e22]
+            - alert [ref=e24]

@@ -702,6 +702,27 @@ class ReportGenerator:
             if f['name'] == 'clean_summary.csv':
                 df = self.read_csv(f['path'])
                 if df is not None:
+                    # 重命名列为可读名称
+                    col_rename = {
+                        'Sample': 'Sample',
+                        'total_reads': 'Total Reads',
+                        'clean_reads': 'Clean Reads',
+                        'discard_reads': 'Discard Reads',
+                        'Q20': 'Q20 (%)',
+                        'Q30': 'Q30 (%)',
+                        'GC': 'GC (%)',
+                    }
+                    df = df.rename(columns={k: v for k, v in col_rename.items() if k in df.columns})
+                    # 计算 Effective Rate = Clean Reads / Total Reads × 100，插入到 Discard Reads 右边
+                    discard_idx = df.columns.get_loc('Discard Reads')
+                    df.insert(discard_idx + 1, 'Effective Rate (%)', (df['Clean Reads'] / df['Total Reads'] * 100).round(2))
+                    # Q20/Q30/GC 原始为小数（比例），转换为百分比
+                    for col in ['Q20 (%)', 'Q30 (%)', 'GC (%)']:
+                        if col in df.columns:
+                            # 如果值 ≤ 1 说明是小数比例，乘以 100 转换为百分比
+                            max_val = df[col].max()
+                            if max_val <= 1:
+                                df[col] = (df[col] * 100).round(2)
                     # 数值列保留两位小数
                     numeric_cols = df.select_dtypes(include=['float64', 'float32']).columns
                     df[numeric_cols] = df[numeric_cols].round(2)
@@ -714,12 +735,13 @@ class ReportGenerator:
         <div class="plain-field-desc">
             <strong>字段说明：</strong><br>
             Sample：样本名称；<br>
-            Raw reads：原始reads数；<br>
-            Clean reads：经过滤后的有效reads数；<br>
-            Effective rate(%)：过滤得到的clean data reads数占raw data reads数的比例；<br>
-            Q20(%)：测序质量值大于20的碱基占总碱基的比例；<br>
-            Q30(%)：测序质量值大于30的碱基占总碱基的比例；<br>
-            GC ratio(%)：GC碱基的总含量
+            Total Reads：原始 reads 总数；<br>
+            Clean Reads：经过滤后的有效 reads 数；<br>
+            Discard Reads：被过滤丢弃的 reads 数；<br>
+            Effective Rate (%)：过滤有效率，即 Clean Reads 占 Total Reads 的百分比；<br>
+            Q20 (%)：Phred 质量值大于 20 的碱基占总碱基的百分比；<br>
+            Q30 (%)：Phred 质量值大于 30 的碱基占总碱基的百分比；<br>
+            GC (%)：GC 碱基占总碱基的百分比
         </div>
         '''
         return html
@@ -742,6 +764,18 @@ class ReportGenerator:
             if df is not None:
                 # 添加Grna_mean_depth、Max_Depth、Median_depth列
                 df = self._add_depth_statistics(df)
+                # 重命名 Percentage 为 Mapping Rate (%)
+                if 'Percentage' in df.columns:
+                    df = df.rename(columns={'Percentage': 'Mapping Rate (%)'})
+                # 计算 Coverage Rate = 测到的gRNA / 总gRNA × 100，插入到 Zerocounts 右边
+                zerocounts_idx = df.columns.get_loc('Zerocounts')
+                df.insert(zerocounts_idx + 1, 'Coverage Rate (%)', ((df['TotalsgRNAs'] - df['Zerocounts']) / df['TotalsgRNAs'] * 100).round(2))
+                # Mapping Rate 原始为小数（比例），转换为百分比
+                for col in ['Mapping Rate (%)']:
+                    if col in df.columns:
+                        max_val = df[col].max()
+                        if max_val <= 1:
+                            df[col] = (df[col] * 100).round(2)
                 # 数值列保留两位小数
                 numeric_cols = df.select_dtypes(include=['float64', 'float32']).columns
                 df[numeric_cols] = df[numeric_cols].round(2)
@@ -753,16 +787,19 @@ class ReportGenerator:
         html += '''
         <div class="plain-field-desc">
             <strong>字段说明：</strong><br>
-            Reads：gRNA reads总数；<br>
-            Mapped：完全比对上gRNA Library的reads数目；<br>
-            Grna_mean_depth：gRNA平均测序的深度，即比对上参考序列的gRNA reads的总数目除以gRNA Library中被比对的gRNA数目；<br>
-            Max_Depth：gRNA最高测序深度，即gRNA Library中所有gRNA中比对上最多reads的gRNA的比对数目；<br>
-            Median_depth：gRNA测序深度的中位数；<br>
-            TotalsgRNAs：gRNA Library中的gRNA数目；<br>
-            Zerocounts：gRNA文库中丢失的gRNA数目；<br>
-            Coverage_rate：文库覆盖度，即测到的gRNA占总gRNA的比率，对于文库质控，一般要求覆盖度>90%；<br>
-            Totalgenes：gRNA library对应基因总数；<br>
-            Zerogenes：未能检测到的基因数目
+            Label：样本名称；<br>
+            Reads：gRNA reads 总数；<br>
+            Mapped：完全比对上 gRNA Library 的 reads 数目；<br>
+            Mapping Rate (%)：比对率，即 Mapped 占 Reads 的百分比；<br>
+            TotalsgRNAs：gRNA Library 中的 gRNA 数目；<br>
+            Zerocounts：gRNA 文库中丢失的 gRNA 数目（Reads 为 0）；<br>
+            Coverage Rate (%)：文库覆盖度，即检测到的 gRNA 占总 gRNA 的百分比；<br>
+            Totalgenes：gRNA Library 对应的基因总数；<br>
+            Zerogenes：未能检测到的基因数目；<br>
+            GiniIndex：gRNA reads 分布的均一性指标（0 表示完全均一，1 表示极度不均）；<br>
+            Grna_mean_depth：gRNA 平均测序深度，即比对上参考序列的 gRNA reads 总数除以被比对的 gRNA 数目；<br>
+            Max_Depth：gRNA 最高测序深度；<br>
+            Median_depth：gRNA 测序深度的中位数
         </div>
         '''
         return html
@@ -1444,6 +1481,7 @@ h2.section-title-modern .num-box {
     font-size: 15px;
     margin: 15px 0 10px 0;
     font-weight: bold;
+    text-indent: 0;
 }
 
 /* 段落样式 */
@@ -1496,18 +1534,36 @@ h2.section-title-modern .num-box {
 }
 
 /* 红色二级标题（1.1 文库制备等） */
-.subtitle-red {
+.subtitle-red,
+h4.subtitle-red {
     color: #da1e33;
     font-size: 16px;
     margin: 20px 0 10px 0;
+    padding-left: 10px;
+    border-left: 3px solid #da1e33;
+    font-weight: bold;
 }
 
-/* 黑色三级标题（1.3.1 等） */
+/* 黑色三级标题（用于 div，如GSEA小节标题） */
 .subtitle-black {
     color: #000;
     font-size: 15px;
     font-weight: bold;
     margin: 15px 0 10px 0;
+}
+
+/* h4三级标题（1.3.1 等）—— 缩进由外层 .sub-content-block 统一控制 */
+h4.subtitle-black {
+    color: #000;
+    font-size: 15px;
+    font-weight: bold;
+    margin: 15px 0 10px 0;
+    text-indent: 0;
+}
+
+/* 缩进内容块 — 用于包裹需要整体缩进的子级内容 */
+.sub-content-block {
+    padding-left: 2em;
 }
 
 /* 圆角信息框（fastq 说明框） */
@@ -3913,7 +3969,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         <h3>实验流程</h3>
 
-        <h4 style="color: #da1e33;">1.1 文库制备</h4>
+        <h4 class="subtitle-red">1.1 文库制备</h4>
         <p class="para-no-indent">
             DNA样品经DNA片段化(Shear)、末端补平(End repair)、片段3端加A尾(Add 3'A Tail)、连接接头(Ligate Adapt-ers)、片段筛选(Clean)、PCR扩增(Enrich with PCR)、片段筛选(Clean)、PCR产物质检(QC)等步骤构建形成Illumina平台高通量测序文库。
         </p>
@@ -3921,7 +3977,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             <img src="images/flute.png" alt="文库制备流程图" style="max-height: 500px;">
         </div>
 
-        <h4 style="color: #da1e33;">1.2 测序</h4>
+        <h4 class="subtitle-red">1.2 测序</h4>
         <p class="para-no-indent">
             Illumina平台上机测序。fastq是测序数据下机格式，其中包含测序序列(reads)的序列信息，及其对应的测序质量信息。fastq格式文件中每个read由四行描述，如下：
         </p>
@@ -3944,25 +4000,27 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             </p>
         </div>
 
-        <h4 style="color: #da1e33;">1.3 数据分析</h4>
+        <h4 class="subtitle-red">1.3 数据分析</h4>
         <p class="para-no-indent">
             本报告使用MAGeCKFlute进行CRISPR文库筛选数据的分析。MAGeCKFlute是一个综合性的CRISPR筛选数据分析工具，整合了MAGeCK和MAGeCKFlute的功能，能够进行sgRNA级别的质量控制、基因水平的阳性/阴性筛选、以及下游富集分析。
         </p>
 
-        <h4>1.3.1 测序数据质控</h4>
+        <div class="sub-content-block">
+        <h4 class="subtitle-black">1.3.1 测序数据质控</h4>
         <p class="para-no-indent">对原始测序数据进行质量控制（QC），去除低质量 Reads 和接头污染序列，获得 Clean Reads 用于后续分析。</p>
 
-        <h4>1.3.2 Reads 比对</h4>
+        <h4 class="subtitle-black">1.3.2 Reads 比对</h4>
         <p class="para-no-indent">将 Clean Reads 与 sgRNA 文库参考序列进行比对，提取并统计各 sgRNA 的 Reads 数目。</p>
 
-        <h4>1.3.3 统计分析</h4>
+        <h4 class="subtitle-black">1.3.3 统计分析</h4>
         <p class="para-no-indent">对比对结果进行统计分析，包括比对上的 Reads 数量、覆盖的 sgRNA 和基因数目、覆盖率及Reads 均一性等质控指标。</p>
 
-        <h4>1.3.4 样本间差异分析</h4>
+        <h4 class="subtitle-black">1.3.4 样本间差异分析</h4>
         <p class="para-no-indent">使用 MAGeCK 软件的 Robust Rank Aggregation (RRA) 算法进行差异分析，识别在处理组中显著富集（阳性筛选）或耗竭（阴性筛选）的靶基因。</p>
 
-        <h4>1.3.5 富集分析</h4>
+        <h4 class="subtitle-black">1.3.5 富集分析</h4>
         <p class="para-no-indent">对筛选出的显著差异基因进行 KEGG 通路和 GO 功能富集分析，并可视化展示分析结果。</p>
+        </div>
         '''
         return html
         
@@ -3979,7 +4037,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             <li>随着测序的进行，错误率会升高，测序质量降低，这是由于测试过程中荧光基团的不完全切割和de-phasing引起荧光信号衰减。</li>
         </ul>
 
-        <h4 style="border-left: 4px solid #da1e33; padding-left: 10px; color: #222;">质量分数与错误率换算关系</h4>
+        <h4>质量分数与错误率换算关系</h4>
         <p class="para-no-indent">
             如果碱基的质量分数用Q表示，识别错误率用P表示，则碱基的质量分数和错误率能用以下公式表示：
         </p>
@@ -4337,19 +4395,19 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             <strong>字段说明：</strong><br>
             sgrna：sgRNA 的唯一标识符（ID 或序列名）；<br>
             Gene：该 sgRNA 靶向的基因名称；<br>
-            control_c (control_count)：对照组 (Control) 样本中该 sgRNA 的归一化 read counts。如果对照组有多个重复样本，数值会以逗号分隔；<br>
-            treatment (treatment_count)：处理组 (Treatment) 样本中该 sgRNA 的归一化 read counts（多样本同样以逗号分隔）；<br>
-            control_m (control_mean)：对照组所有样本中该 sgRNA read counts 的平均值；<br>
-            treat_mea (treat_mean)：处理组所有样本中该 sgRNA read counts 的平均值；<br>
-            LFC (Log Fold Change)：处理组相对于对照组的 log2 倍数变化。正值表示该 sgRNA 在处理组中富集 (Enrichment)，负值表示缺失 (Depletion)；<br>
-            control_v (control_var)：对照组中各个样本 read counts 的方差；<br>
-            adj_var (Adjusted Variance)：MAGeCK 根据负二项分布 (Negative Binomial distribution) 模型拟合后调整的方差，用于后续的统计学检验；<br>
-            score：MAGeCK 为该 sgRNA 计算的打分，通常由均值和方差计算而来，用于评估差异；<br>
-            p.low：负向选择 (Negative selection / Depletion) 的 p-value。值越小，说明该 sgRNA 在处理组中显著减少；<br>
-            p.high：正向选择 (Positive selection / Enrichment) 的 p-value。值越小，说明该 sgRNA 在处理组中显著增加；<br>
-            p.twoside (p.twosided)：双侧检验的 p-value，综合评估无论是增加还是减少的显著性；<br>
-            FDR (False Discovery Rate)：多重假设检验校正后的 p-value。这是判断显著性最常用的指标（通常设定 FDR < 0.05 或 0.1）；<br>
-            high_in_t (high_in_treatment)：布尔值（通常显示为 True/False），直观地指示该 sgRNA 的平均丰度在处理组中是否高于对照组。
+            control_count：对照组（Control）样本中该 sgRNA 的归一化 read counts，多样本以逗号分隔；<br>
+            treatment_count：处理组（Treatment）样本中该 sgRNA 的归一化 read counts，多样本以逗号分隔；<br>
+            control_mean：对照组所有样本中该 sgRNA read counts 的平均值；<br>
+            treat_mean：处理组所有样本中该 sgRNA read counts 的平均值；<br>
+            LFC：处理组相对于对照组的 log2 倍数变化（Log Fold Change）。正值表示该 sgRNA 在处理组中富集，负值表示缺失；<br>
+            control_var：对照组中各个样本 read counts 的方差；<br>
+            adj_var：调整后方差（Adjusted Variance），MAGeCK 根据负二项分布模型拟合后调整，用于后续统计学检验；<br>
+            score：MAGeCK 为该 sgRNA 计算的打分，由均值和方差计算而来，用于评估差异显著性；<br>
+            p.low：负向选择（Negative selection / Depletion）的 p 值，值越小说明该 sgRNA 在处理组中显著减少；<br>
+            p.high：正向选择（Positive selection / Enrichment）的 p 值，值越小说明该 sgRNA 在处理组中显著增加；<br>
+            p.twosided：双侧检验的 p 值，综合评估增加或减少的显著性；<br>
+            FDR：多重假设检验校正后的 p 值（False Discovery Rate），判断显著性的核心指标（通常 FDR < 0.05）；<br>
+            high_in_treatment：布尔值（True/False），指示该 sgRNA 在处理组中的平均丰度是否高于对照组。
         </p>
         '''
         # 4. 显示 Scatter Plot 图片（原有的散点图）
@@ -4497,7 +4555,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                         # 获取CSV文件的相对路径
                         rel_path = self.get_csv_relative_path(str(go_file))
                         # 添加GO子类标题用于导航
-                        html += f'<h4 style="color: #222; font-weight: normal; border-left: 4px solid #da1e33; padding-left: 10px; margin-bottom: 20px;">{go_title}</h4>'
+                        html += f'<h4 class="subtitle-red">{go_title}</h4>'
                         html += self.generate_table_html(df_display, go_title, max_rows=enrichment_max_rows, relative_path=rel_path)
                         # 只在最后一个GO表格后添加字段说明
                         if i == len(go_files) - 1:

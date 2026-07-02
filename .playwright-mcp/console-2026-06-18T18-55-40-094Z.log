@@ -1,0 +1,2 @@
+[    1918ms] [LOG] Running frontend commit fc9c912e8ee299f2526aa6419ef10bbf3fbd87dc @ https://www.figma.com/proto/jbHf27NL5IMYVZJga2dC4K/ubigene?node-id=5534-971&t=ASbgOV5PgGEG0ZDr-1&scaling=min-zoom&content-scaling=fixed&page-id=388%3A903&starting-point-node-id=1573%3A467&show-proto-sidebar=1:550
+[    3257ms] [WARNING] Statsig is not ready to log exposures, will retry in 1 seconds @ https://www.figma.com/webpack-artifacts/assets/vendor-core-f97691b5f390a9d7.min.js.br:53

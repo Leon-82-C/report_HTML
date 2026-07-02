@@ -1,0 +1,88 @@
+- generic [active]:
+  - generic:
+    - generic:
+      - generic:
+        - generic:
+          - generic [ref=e1]:
+            - generic [ref=e2]:
+              - region "Prototype controls" [ref=e3]:
+                - generic [ref=e4]:
+                  - button "Skip to content" [ref=e6]
+                  - link "File browser" [ref=e8] [cursor=pointer]:
+                    - /url: /
+                    - img [ref=e10]
+                  - button "Comment" [ref=e16]:
+                    - img
+                - heading "ubigene" [level=1] [ref=e18]
+                - generic [ref=e19]:
+                  - generic [ref=e21]:
+                    - generic [ref=e23]:
+                      - button "Follow" [ref=e24]
+                      - generic [ref=e26]:
+                        - img [ref=e27]
+                        - img [ref=e32]
+                    - generic [ref=e34]:
+                      - button "Follow 梁文" [ref=e35]
+                      - img [ref=e38]
+                  - generic [ref=e43]:
+                    - button "Log in" [ref=e44]:
+                      - generic:
+                        - generic:
+                          - generic: Log in
+                    - button "Continue with Google" [ref=e47]:
+                      - generic:
+                        - generic:
+                          - img
+                        - generic: Continue with Google
+                  - button "Options" [ref=e49]:
+                    - img
+                  - button "Enter full screen (F)" [ref=e50]:
+                    - img
+              - generic [ref=e51]:
+                - navigation "Flows" [ref=e53]:
+                  - generic [ref=e54]:
+                    - generic [ref=e56]:
+                      - generic [ref=e57]: Flows
+                      - button "Close" [ref=e58]:
+                        - img [ref=e59]
+                    - region "Flow description" [ref=e68]:
+                      - paragraph [ref=e77]: No description
+                - generic [ref=e79]:
+                  - generic [ref=e80]:
+                    - main:
+                      - paragraph [ref=e81]: Screenreader support is currently disabled. To enable it, use the Accessibility settings from the Options menu.
+                  - generic:
+                    - navigation "Pages":
+                      - generic:
+                        - button "Restart":
+                          - img
+                          - text: Restart
+                          - generic: R
+                - text: Give feedback, ask a question, or just leave a note of appreciation. Click anywhere in the file to leave a comment.
+            - region "Consent Manager" [ref=e86]:
+              - generic [ref=e87]:
+                - text: This website uses cookies, pixel tags, and local storage for performance, personalization, and marketing purposes. Our use of some cookies may be considered a sale, sharing for behavioral advertising, or targeted advertising. For more, see our
+                - link "privacy policy" [ref=e88]:
+                  - /url: /privacy/
+                - text: . California Residents can learn how personal information is
+                - link "collected" [ref=e89]:
+                  - /url: /privacy/#ca-notice
+                - text: ", including how it is"
+                - link "used" [ref=e90]:
+                  - /url: /privacy/#purpose
+                - text: ", whether it is"
+                - link "“sold” or “shared”" [ref=e91]:
+                  - /url: /privacy/#ca-notice
+                - text: ", and how long it is"
+                - link "retained" [ref=e92]:
+                  - /url: /privacy/#retention
+                - text: .
+              - button "Opt out" [ref=e94]:
+                - generic:
+                  - generic:
+                    - generic: Opt out
+              - button [ref=e96]:
+                - img [ref=e98]
+          - group [ref=e119]:
+            - alert [ref=e121]
+            - alert [ref=e123]
