@@ -17,7 +17,15 @@
       "WebSearch",
       "mcp__playwright__browser_take_screenshot",
       "mcp__playwright__browser_click",
-      "mcp__figma__get_metadata"
+      "mcp__figma__get_metadata",
+      "Bash(pip list *)",
+      "Bash(python3 -c \"import docx; print\\('docx available'\\)\")",
+      "Bash(python -X utf8 extract_pdf.py)",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(git checkout *)",
+      "Bash(git show *)",
+      "Bash(PYTHONIOENCODING=utf-8 python -c ' *)",
+      "Bash(python -c ' *)"
     ]
   }
 }

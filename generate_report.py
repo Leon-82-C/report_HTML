@@ -1,8 +1,8 @@
-# -*- coding: utf-8 -*-
-"""
-自动化网页报告生成脚本
-用于遍历并处理指定文件夹下的所有文件内容，将其转化为结构完整、样式统一的网页报告
-"""
+
+
+
+
+
 
 import os
 import sys
@@ -13,7 +13,7 @@ from datetime import datetime
 import re
 import base64
 
-# 尝试导入需要的库
+
 try:
     import pandas as pd
 except ImportError:
@@ -21,16 +21,16 @@ except ImportError:
     pd = None
 
 
-# ==================== 报告生成器类 ====================
+
 
 class ReportGenerator:
-    """自动化网页报告生成器"""
+    
     
     def __init__(self, data_dir, output_dir, project_name="MAGeCK-RRA Analysis Report"):
         self.data_dir = Path(data_dir)
         self.output_dir = Path(output_dir)
         self.project_name = project_name
-        self.project_id = self._detect_project_id()  # 自动检测项目ID
+        self.project_id = self._detect_project_id()
         self.report_date = datetime.now().strftime("%Y-%m-%d")
         self.protocol_number = input("请输入协议编号：").strip()
         
@@ -38,7 +38,7 @@ class ReportGenerator:
         self.image_files = {}
         self.cover_logo_base64 = self._get_base64_image('logo.png')
         _script_dir = Path(__file__).parent
-        # 与脚本同目录：优先 background.jpg，其次 background.png
+
         if (_script_dir / 'background.jpg').exists():
             self.cover_bg_base64 = self._get_base64_image('background.jpg')
             self.cover_bg_mime = 'image/jpeg'
@@ -51,23 +51,23 @@ class ReportGenerator:
             print("未找到封面背景图: background.jpg 或 background.png")
 
     def _detect_project_id(self):
-        """自动检测项目ID"""
-        # 查找gene_summary文件来提取项目ID
+        
+
         gene_files = list(self.data_dir.glob('*.gene_summary.csv'))
         if gene_files:
-            # 从文件名提取项目ID（如 CRK24-104-1.gene_summary.csv -> CRK24-104-1）
+
             return gene_files[0].stem.replace('.gene_summary', '')
         
-        # 备用：查找countsummary文件
+
         count_files = list(self.data_dir.glob('*.countsummary.csv'))
         if count_files:
             return count_files[0].stem.replace('.countsummary', '')
         
-        # 默认值
+
         return "Project"
 
     def _get_base64_image(self, filename):
-        """读取同目录下的图片并转换为 base64 编码"""
+        
         filepath = Path(__file__).parent / filename
         if filepath.exists():
             try:
@@ -80,14 +80,14 @@ class ReportGenerator:
         return ""
 
     def scan_files(self):
-        """扫描数据目录，收集所有文件"""
+        
         print(f"正在扫描目录: {self.data_dir}")
         
-        # 排除参考报告形式文件夹
+
         exclude_dirs = ['参考报告形式', 'reference', 'ref']
         
         for root, dirs, files in os.walk(self.data_dir):
-            # 排除指定的文件夹
+
             dirs[:] = [d for d in dirs if d not in exclude_dirs]
             
             rel_path = Path(root).relative_to(self.data_dir)
@@ -116,7 +116,7 @@ class ReportGenerator:
         print(f"找到 {len(sum(self.image_files.values(), []))} 个图片文件")
     
     def copy_csv_to_output(self):
-        """复制CSV数据文件到输出目录"""
+        
         print("正在复制CSV文件...")
         
         data_dir = self.output_dir / 'data'
@@ -139,7 +139,7 @@ class ReportGenerator:
         print("CSV文件复制完成")
     
     def copy_images_to_output(self):
-        """复制图片到输出目录"""
+        
         print("正在复制图片文件...")
         
         for rel_path, images in self.image_files.items():
@@ -155,16 +155,16 @@ class ReportGenerator:
                     img['output_path'] = str(Path('images') / rel_path / src.name)
                 except Exception as e:
                     print(f"复制图片失败 {src}: {e}")
-                    # 如果复制失败，使用原始路径
+
                     img['output_path'] = str(src).replace('\\', '/')
         
-        # 复制固定的报告图片 (flute.png, fastq.png)
+
         self._copy_static_images()
         
         print("图片复制完成")
     
     def _copy_static_images(self):
-        """复制固定的报告图片"""
+        
         static_images = ['flute.png', 'fastq.png']
         script_dir = Path(__file__).parent
         
@@ -181,7 +181,7 @@ class ReportGenerator:
                     print(f"复制静态图片失败 {img_name}: {e}")
         
     def read_csv(self, file_path):
-        """读取CSV文件"""
+        
         if pd is None:
             return None
         try:
@@ -191,7 +191,7 @@ class ReportGenerator:
             return None
     
     def generate_stats_html(self, stats_data):
-        """生成统计指标HTML"""
+        
         html = '<div class="stats-grid">'
         for stat in stats_data:
             html += f'''<div class="stat-card {stat.get('class', '')}">
@@ -202,46 +202,46 @@ class ReportGenerator:
         return html
 
     def get_csv_relative_path(self, csv_path):
-        """获取CSV文件复制到输出目录后的相对路径"""
+        
         csv_path = str(csv_path)
         for rel_path, files in self.data_files.items():
             for f in files:
                 if f['path'] == csv_path:
-                    # 清理路径
+
                     clean = rel_path.replace('./', '').replace('.', '').lstrip('/').strip('/')
                     return 'data/' + (clean + '/' if clean else '') + Path(csv_path).name
         return None
 
     def generate_table_html(self, df, caption="数据表格", max_rows=10, caption_link=None, relative_path=None, enable_search=False, enable_filter=False, fixed_column_width=False):
-        """生成表格HTML（带分页和多条件组合筛选弹窗）
 
-        Args:
-            df: pandas DataFrame对象
-            caption: 表格标题
-            max_rows: 每页显示的最大行数
-            caption_link: 表格标题的超链接URL（可选），支持file:///协议打开本地文件
-            relative_path: 相对于输出目录的CSV文件路径，如 'data/gene_summary.csv'
-            enable_search: 是否启用搜索功能（默认False）
-            enable_filter: 是否启用多条件组合筛选功能（默认False）
-            fixed_column_width: 是否使用固定列宽布局（第一列40字符宽度，其余列平均分配）
-        """
+
+
+
+
+
+
+
+
+
+
+
         if df is None:
             return '<p>无法加载数据</p>'
 
-        # 生成唯一ID
+
         table_id = f"table_{hash(caption) % 100000}"
 
         total_rows = len(df)
         total_pages = (total_rows + max_rows - 1) // max_rows
 
-        # 获取所有列名用于搜索和排序
+
         columns = list(df.columns)
 
-        # 生成固定列宽样式（当fixed_column_width为True时）
+
         colwidth_styles = ''
         table_classes = 'gy table table-striped table-bordered'
         if fixed_column_width and len(columns) > 1:
-            # 第一列固定40字符宽度，其余列平均分配
+
             first_col_width = '40ch'
             remaining_cols = len(columns) - 1
             other_col_width = f'calc((100% - {first_col_width}) / {remaining_cols})' if remaining_cols > 0 else 'auto'
@@ -253,20 +253,20 @@ class ReportGenerator:
                 for i, col in enumerate(columns)
             ])
         else:
-            # 生成表头（带排序功能）
+
             headers = ''.join([f'<th onclick="sortTableByColumn(\'{table_id}\', {i})" style="cursor:pointer">{col}<span class="sort-indicator"></span></th>' for i, col in enumerate(columns)])
 
-        # 只显示第一页数据
+
         rows = ''
         for idx, row in df.head(max_rows).iterrows():
             cells = ''.join([f'<td>{val}</td>' for val in row])
             rows += f'<tr>{cells}</tr>'
 
-        # SVG 图标
+
         search_svg = '<svg viewBox="0 0 1024 1024"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.6-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM412 640c-125.9 0-228-102.1-228-228S286.1 184 412 184s228 102.1 228 228-102.1 228-228 228z"/></svg>'
         filter_svg = '<svg viewBox="0 0 1024 1024"><path d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.7s-1.6-38.8-4.7-57.7l65.5-56a32.03 32.03 0 009.3-35.2l-54.7-110.6a32.12 32.12 0 00-29.2-18l-1.3.1-85.3 15.6c-24.3-19.1-51.2-35.1-80-47.3L669 116.6A32 32 0 00640.4 96H531c-14.3 0-26.8 9.5-31 23.3L485.4 206c-28.8 12.2-55.7 28.2-80 47.3l-85.3-15.6-1.3-.1a32.09 32.09 0 00-29.2 18L235 366.2a32.03 32.03 0 009.3 35.2l65.5 56c-3.1 19-4.7 38.4-4.7 57.7s1.6 38.8 4.7 57.7l-65.5 56a32.03 32.03 0 00-9.3 35.2l54.7 110.6c7.3 14.8 24.3 21.6 40 15.9l80.2-15c24.3 19.1 51.2 35.1 80 47.3l14.6 86.6c4.2 13.8 16.7 23.3 31 23.3h109.4c14.3 0 26.8-9.5 31-23.3l14.6-86.6c28.8-12.2 55.7-28.2 80-47.3l80.2 15.1c15.6 5.6 32.7-1 40-15.9l54.7-110.6a32.03 32.03 0 00-9.3-35.2zM585.6 631c-65.8 65.8-172.5 65.8-238.3 0-65.8-65.8-65.8-172.5 0-238.3 65.8-65.8 172.5-65.8 238.3 0 65.8 65.8 65.8 172.5 0 238.3z"/></svg>'
 
-        # 搜索框HTML（仅在enable_search为True时显示）
+
         search_html = ''
         if enable_search:
             search_html = f'''
@@ -275,7 +275,7 @@ class ReportGenerator:
                 <input type="text" id="{table_id}_search" placeholder="输入关键字搜索..." onkeyup="searchTableByColumn('{table_id}')">
             </div>'''
 
-        # 现代版工具栏 HTML（搜索框 + 筛选按钮水平排列）
+
         toolbar_html = '<div class="modern-table-toolbar">'
         if enable_search:
             toolbar_html += search_html
@@ -287,10 +287,10 @@ class ReportGenerator:
             </button>'''
         toolbar_html += '</div>'
 
-        # 多条件筛选弹窗HTML（仅在enable_filter为True时显示）
+
         filter_modal_html = ''
         if enable_filter:
-            # 收集数值列信息
+
             numeric_cols = []
             for i, col in enumerate(columns):
                 is_numeric = False
@@ -303,7 +303,7 @@ class ReportGenerator:
                 if is_numeric:
                     numeric_cols.append((i, col))
 
-            # 生成字段选择下拉选项（排除Gene和id）
+
             field_options = ''
             for i, col in enumerate(columns):
                 if col.lower() not in ['gene', 'id', 'sgrna', 'sgRNA']:
@@ -364,10 +364,10 @@ class ReportGenerator:
                 {field_options}
             </select>'''
 
-        # SVG 下载图标
+
         download_svg = '''<span class="download-icon"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M512 666.286l226.286-226.286-60.343-60.343-123.429 123.429V128H469.714v375.086L346.286 379.657l-60.343 60.343L512 666.286zM853.714 853.714H170.286V725.714H85.143v170.857c0 23.429 18.857 42.857 42.857 42.857h768c23.429 0 42.857-19.429 42.857-42.857V725.714h-85.143v128z"/></svg></span>'''
 
-        # 处理标题超链接 - 优先使用相对路径，否则使用传入的caption_link
+
         if relative_path:
             caption_html = f'<a href="{relative_path}" class="table-caption-link" download>{download_svg}<span class="download-text">{caption}</span></a>'
         elif caption_link:
@@ -375,7 +375,7 @@ class ReportGenerator:
         else:
             caption_html = caption
 
-        # 如果数据量小于等于max_rows，不需要分页
+
         if total_rows <= max_rows:
             return f'''{toolbar_html}
 {filter_modal_html}
@@ -391,10 +391,10 @@ class ReportGenerator:
 </div>
 <p class="name_table">{caption_html}</p>'''
 
-        # 生成分页控件
+
         init_start = 1
         init_end = min(max_rows, total_rows)
-        # 服务端预渲染页码
+
         page_nums_html = ''
         if total_pages > 1:
             visible_end = min(total_pages, 5)
@@ -413,17 +413,17 @@ class ReportGenerator:
         </div>'''
         pagination = pagination.replace('【page_nums_placeholder】', page_nums_html)
 
-        # 将所有行数据存储在data属性中供JS使用
+
         all_rows_data = []
         for idx, row in df.iterrows():
             cells = ''.join([f'<td>{val}</td>' for val in row])
             all_rows_data.append(f'<tr>{cells}</tr>')
         rows_data_json = '|||'.join(all_rows_data)
         
-        # 转义JavaScript字符串中的特殊字符
+
         rows_data_json = rows_data_json.replace('\\', '\\\\').replace("'", "\\'").replace('\n', '\\n').replace('\r', '\\r')
         
-        # 收集数值列信息供JS使用
+
         numeric_cols_info = [i for i, col in enumerate(columns)]
         column_names_json = '|||'.join([c.replace('\\', '\\\\').replace("'", "\\'") for c in columns])
 
@@ -467,11 +467,11 @@ class ReportGenerator:
 </script>'''
     
     def _group_images_by_type(self, images):
-        """将图片按类型分组"""
+        
         groups = {}
         for img in images:
             name = img['name']
-            # 提取图片类型前缀
+
             if 'base_quality' in name.lower() or 'quality' in name.lower():
                 group_name = 'base_quality'
                 display_name = '碱基质量与错误率'
@@ -506,7 +506,7 @@ class ReportGenerator:
                 group_name = 'gini_ratio'
                 display_name = 'Gini系数分布'
             elif 'kegg' in name.lower() and name.lower() != 'kegg.png':
-                # KEGG具体通路图，放在同一个组里，通过description区分
+
                 group_name = 'kegg_pathway'
                 desc = img.get('description', name.replace('KEGG_', '').replace('_', ' '))
                 display_name = 'KEGG通路'
@@ -542,23 +542,23 @@ class ReportGenerator:
         return groups
     
     def generate_image_selector(self, images, category, title_prefix="", side_by_side=False):
-        """生成图片选择器
-        
-        Args:
-            images: 图片列表
-            category: 分类ID
-            title_prefix: 标题前缀
-            side_by_side: 是否左右布局（图片左，列表右）
-        """
+
+
+
+
+
+
+
+
         if not images:
             return ''
         
-        # 按类型分组
+
         groups = self._group_images_by_type(images)
         
         html = f'<div class="image-selector-container">'
         
-        # 为每个分组生成独立的选择器
+
         for group_key, group_data in groups.items():
             group_images = group_data['images']
             display_name = group_data['display_name']
@@ -567,17 +567,17 @@ class ReportGenerator:
                 continue
             
             if side_by_side:
-                # 左右布局：图片在左，列表在右
+
                 html += self._generate_side_by_side_layout(group_images, category, group_key, display_name)
             else:
-                # 上下布局：缩略图列表在上，大图在下
+
                 html += self._generate_stacked_layout(group_images, category, group_key, display_name)
         
         html += '</div>'
         return html
     
     def _generate_side_by_side_layout(self, images, category, group_key, display_name):
-        """生成左右布局（图片左，列表右）- 现代版"""
+        
         html = f'''
             <div class="modern-img-group">
                 <div class="modern-img-header">
@@ -588,14 +588,16 @@ class ReportGenerator:
                     <div class="modern-img-view">
                         <div class="tab-content" id="{category}_{group_key}Content">'''
 
-        # 生成图片展示区域
+
         for idx, img in enumerate(images):
             img_path = img.get('output_path', img['path']).replace('\\', '/')
             show_class = 'show active' if idx == 0 else ''
 
             html += f'''
                             <div class="tab-pane fade {show_class}" id="{category}_{group_key}-{idx}">
-                                <img src="{img_path}" alt="{img['name']}">
+                                <div class="image-container" ondblclick="toggleFullscreen(this)">
+                                    <img src="{img_path}" alt="{img['name']}">
+                                </div>
                             </div>'''
 
         html += f'''
@@ -603,7 +605,7 @@ class ReportGenerator:
                     </div>
                     <div class="modern-img-list">'''
 
-        # 生成文字列表（胶囊按钮）
+
         for idx, img in enumerate(images):
             img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '')
             active_class = 'active' if idx == 0 else ''
@@ -621,11 +623,11 @@ class ReportGenerator:
         return html
     
     def _generate_stacked_layout(self, images, category, group_key, display_name):
-        """生成上下布局（缩略图列表在上，大图在下），支持单图居中展示"""
+        
         img_count = len(images)
         group_id = f"{category}_{group_key}"
 
-        # 单图时：居中展示，不生成缩略图
+
         if img_count == 1:
             img = images[0]
             img_path = img.get('output_path', img['path']).replace('\\', '/')
@@ -643,7 +645,7 @@ class ReportGenerator:
             </div>'''
             return html
 
-        # 多图时：保留缩略图 + 大图切换
+
         html = f'''
             <div class="modern-img-group">
                 <div class="modern-img-header">
@@ -692,7 +694,7 @@ class ReportGenerator:
         return html
         
     def process_clean_summary(self):
-        """处理clean_summary数据"""
+        
         files = self.data_files.get('clean_summary', [])
         if not files:
             return ''
@@ -702,7 +704,7 @@ class ReportGenerator:
             if f['name'] == 'clean_summary.csv':
                 df = self.read_csv(f['path'])
                 if df is not None:
-                    # 重命名列为可读名称
+
                     col_rename = {
                         'Sample': 'Sample',
                         'total_reads': 'Total Reads',
@@ -713,24 +715,24 @@ class ReportGenerator:
                         'GC': 'GC (%)',
                     }
                     df = df.rename(columns={k: v for k, v in col_rename.items() if k in df.columns})
-                    # 计算 Effective Rate = Clean Reads / Total Reads × 100，插入到 Discard Reads 右边
+
                     discard_idx = df.columns.get_loc('Discard Reads')
                     df.insert(discard_idx + 1, 'Effective Rate (%)', (df['Clean Reads'] / df['Total Reads'] * 100).round(2))
-                    # Q20/Q30/GC 原始为小数（比例），转换为百分比
+
                     for col in ['Q20 (%)', 'Q30 (%)', 'GC (%)']:
                         if col in df.columns:
-                            # 如果值 ≤ 1 说明是小数比例，乘以 100 转换为百分比
+
                             max_val = df[col].max()
                             if max_val <= 1:
                                 df[col] = (df[col] * 100).round(2)
-                    # 数值列保留两位小数
+
                     numeric_cols = df.select_dtypes(include=['float64', 'float32']).columns
                     df[numeric_cols] = df[numeric_cols].round(2)
-                    # 获取CSV文件的相对路径
+
                     rel_path = self.get_csv_relative_path(f['path'])
                     html += self.generate_table_html(df, "Clean Summary 数据概览", relative_path=rel_path)
 
-        # 添加字段说明
+
         html += '''
         <div class="plain-field-desc">
             <strong>字段说明：</strong><br>
@@ -747,7 +749,7 @@ class ReportGenerator:
         return html
         
     def process_count_summary(self):
-        """处理countsummary数据"""
+        
         files = list(self.data_dir.glob('*.countsummary.csv'))
         if not files:
             return ''
@@ -762,28 +764,28 @@ class ReportGenerator:
         for f in files:
             df = self.read_csv(str(f))
             if df is not None:
-                # 添加Grna_mean_depth、Max_Depth、Median_depth列
+
                 df = self._add_depth_statistics(df)
-                # 重命名 Percentage 为 Mapping Rate (%)
+
                 if 'Percentage' in df.columns:
                     df = df.rename(columns={'Percentage': 'Mapping Rate (%)'})
-                # 计算 Coverage Rate = 测到的gRNA / 总gRNA × 100，插入到 Zerocounts 右边
+
                 zerocounts_idx = df.columns.get_loc('Zerocounts')
                 df.insert(zerocounts_idx + 1, 'Coverage Rate (%)', ((df['TotalsgRNAs'] - df['Zerocounts']) / df['TotalsgRNAs'] * 100).round(2))
-                # Mapping Rate 原始为小数（比例），转换为百分比
+
                 for col in ['Mapping Rate (%)']:
                     if col in df.columns:
                         max_val = df[col].max()
                         if max_val <= 1:
                             df[col] = (df[col] * 100).round(2)
-                # 数值列保留两位小数
+
                 numeric_cols = df.select_dtypes(include=['float64', 'float32']).columns
                 df[numeric_cols] = df[numeric_cols].round(2)
-                # 获取CSV文件的相对路径
+
                 rel_path = self.get_csv_relative_path(str(f))
                 html += self.generate_table_html(df, f.name.replace('.csv', '') + " 数据概览", relative_path=rel_path)
         
-        # 添加字段说明
+
         html += '''
         <div class="plain-field-desc">
             <strong>字段说明：</strong><br>
@@ -805,10 +807,10 @@ class ReportGenerator:
         return html
     
     def _add_depth_statistics(self, df):
-        """从count.csv计算深度统计并添加到dataframe"""
+        
         import numpy as np
         
-        # 查找count.csv文件
+
         count_files = list(self.data_dir.glob('*.count.csv'))
         if not count_files:
             return df
@@ -817,18 +819,18 @@ class ReportGenerator:
         if count_df is None or count_df.empty:
             return df
         
-        # 获取样本名称（从countsummary的Label列）
+
         labels = df['Label'].tolist()
 
         sample_cols = [col for col in count_df.columns if col not in ['sgRNA', 'Gene', 'Sequence']]
         
-        # 初始化新列
+
         grna_mean_depth = []
         max_depth = []
         median_depth = []
         
         for label in labels:
-            # 在count.csv中找到对应的样本列
+
             if label in sample_cols:
                 col_data = count_df[label].dropna()
                 try:
@@ -845,7 +847,7 @@ class ReportGenerator:
                 max_depth.append(0)
                 median_depth.append(0)
         
-        # 添加新列到dataframe
+
         df['Grna_mean_depth'] = grna_mean_depth
         df['Max_Depth'] = max_depth
         df['Median_depth'] = median_depth
@@ -853,7 +855,7 @@ class ReportGenerator:
         return df
         
     def process_correlation(self):
-        """处理相关性数据"""
+        
         files = list(self.data_dir.glob('correlation.csv'))
         if not files:
             return ''
@@ -862,18 +864,18 @@ class ReportGenerator:
         for f in files:
             df = self.read_csv(str(f))
             if df is not None:
-                # 将Unnamed列名替换为Sample
+
                 df = df.rename(columns=lambda c: 'Sample' if str(c).startswith('Unnamed') else c)
-                # 数值列保留两位小数
+
                 numeric_cols = df.select_dtypes(include=['float64', 'float32']).columns
                 df[numeric_cols] = df[numeric_cols].round(2)
-                # 获取CSV文件的相对路径
+
                 rel_path = self.get_csv_relative_path(str(f))
                 html += self.generate_table_html(df, "样本间相关性矩阵", relative_path=rel_path)
         return html
         
     def process_images(self, category):
-        """处理指定类别的图片"""
+        
         images = self.image_files.get(category, [])
         if not images:
             return ''
@@ -883,32 +885,32 @@ class ReportGenerator:
         return html
         
     def generate_html(self):
-        """生成完整HTML报告"""
+        
         self.scan_files()
         
-        # 创建输出目录
+
         css_dir = self.output_dir / 'css'
         js_dir = self.output_dir / 'js'
         
         css_dir.mkdir(parents=True, exist_ok=True)
         js_dir.mkdir(parents=True, exist_ok=True)
         
-        # 复制图片到输出目录
+
         self.copy_images_to_output()
         
-        # 复制CSV文件到输出目录
+
         self.copy_csv_to_output()
         
-        # 生成CSS文件
+
         self._write_css_files(css_dir)
         
-        # 生成JavaScript文件
+
         self._write_js_files(js_dir)
         
-        # 生成HTML
+
         html = self._generate_html_content()
         
-        # 写入HTML文件
+
         output_file = self.output_dir / 'report.html'
         with open(output_file, 'w', encoding='utf-8') as f:
             f.write(html)
@@ -917,7 +919,7 @@ class ReportGenerator:
         return output_file
     
     def _write_css_files(self, css_dir):
-        """写入CSS文件"""
+        
         style_css = self._get_style_css()
         with open(css_dir / 'style.css', 'w', encoding='utf-8') as f:
             f.write(style_css)
@@ -929,22 +931,22 @@ class ReportGenerator:
             f.write(self._get_gallery_css())
     
     def _write_js_files(self, js_dir):
-        """写入JavaScript文件"""
+        
         with open(js_dir / 'common.js', 'w', encoding='utf-8') as f:
             f.write(self._get_common_js())
             
         with open(js_dir / 'scrolltop.js', 'w', encoding='utf-8') as f:
             f.write(self._get_scrolltop_js())
         
-        # 复制jQuery和tocify库文件
+
         self._copy_library_files(js_dir)
     
     def _copy_library_files(self, target_dir):
-        """复制jQuery和tocify库文件"""
-        # 从与脚本同目录的resources文件夹读取
+        
+
         script_dir = Path(__file__).parent
         
-        # 尝试多个可能的resources路径
+
         possible_paths = [
             script_dir / 'resources',
             script_dir.parent / 'resources',
@@ -982,7 +984,7 @@ class ReportGenerator:
                 shutil.copy2(src_path, dst_path)
     
     def _get_style_css(self):
-        """获取style.css内容"""
+        
         return '''/* ========== 封面页：宽屏横版，左文右图布局 ========== */
 .report-cover {
     width: 100%;
@@ -2707,7 +2709,7 @@ th.sorted-desc .sort-indicator::before {
 '''
     
     def _get_base_css(self):
-        """获取base.css内容"""
+        
         return '''/* Base CSS - 基础样式 */
 
 a, img {
@@ -2798,7 +2800,7 @@ table {
 '''
         
     def _get_gallery_css(self):
-        """获取gallery.css内容"""
+        
         return '''/* Gallery CSS - 图片展示样式 */
 
 .button_prev {
@@ -2874,7 +2876,7 @@ table {
 '''
     
     def _get_common_js(self):
-        """获取common.js内容"""
+        
         return '''// JavaScript Document
 $(function(){
     // 菜单交互
@@ -3710,7 +3712,7 @@ function switchModernTab(element, targetId, groupPrefix) {
 '''
 
     def _get_scrolltop_js(self):
-        """获取scrolltop.js内容"""
+        
         return '''
 // 返回顶部功能
 function goTop() {
@@ -3741,7 +3743,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 '''
     
     def _generate_html_content(self):
-        """生成HTML内容"""
+        
         html = f'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -3784,7 +3786,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
     <div class="report-container">
 
 '''
-        # ========== 组装封面页 ==========
+
         logo_src = f"data:image/png;base64,{self.cover_logo_base64}" if self.cover_logo_base64 else ""
         bg_mime = getattr(self, 'cover_bg_mime', 'image/jpeg')
         bg_src = f"data:{bg_mime};base64,{self.cover_bg_base64}" if self.cover_bg_base64 else ""
@@ -3844,28 +3846,28 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 <br><br>
 
 '''
-        # 1. 项目摘要
+
         html += self._generate_section('overview', '1 项目摘要', self._generate_overview_section())
         
-        # 2. 数据质控
+
         html += self._generate_section('quality-control', '2 数据质控', self._generate_qc_section())
         
-        # 3. 样本相关性
+
         html += self._generate_section('correlation', '3 样本相关性分析', self._generate_correlation_section())
         
-        # 4. 统计分析
+
         html += self._generate_section('screening', '4 统计分析', self._generate_screening_section())
         
-        # 5. 筛选结果
+
         html += self._generate_section('rra-analysis', '5 筛选结果', self._generate_rra_section())
         
-        # 6. 富集分析
+
         html += self._generate_section('enrichment', '6 富集分析', self._generate_enrichment_section())
         
-        # 7. 参考文献
+
         html += self._generate_section('references', '7 参考文献', self._generate_references_section())
         
-        # 页脚
+
         html += '''
     </div>
 
@@ -3926,8 +3928,8 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         return html
     
     def _generate_section(self, section_id, section_title, content, use_num_box=True):
-        """生成章节HTML并分离数字与标题文本"""
-        # 将 "1 项目摘要" 拆分为 "1" 和 "项目摘要"
+        
+
         parts = section_title.split(' ', 1)
         if len(parts) == 2 and parts[0].isdigit():
             if use_num_box:
@@ -3936,7 +3938,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 num_html = f'{parts[0]} '
             text_html = parts[1]
         else:
-            # 兼容没有数字前缀的标题
+
             num_html = ''
             text_html = section_title
 
@@ -3951,7 +3953,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 '''
     
     def _generate_overview_section(self):
-        """生成项目摘要部分 - 固定内容"""
+        
         html = '''
         <h3>技术概述</h3>
         <p class="para-no-indent">
@@ -4025,8 +4027,8 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         return html
         
     def _generate_qc_section(self):
-        """生成数据质控部分"""
-        # 添加测序质量说明
+        
+
         html = '''
         <h3>测序质量与错误率分布统计</h3>
         <p class="para-no-indent">
@@ -4079,10 +4081,10 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         '''
 
-        # 添加clean summary统计信息
+
         html += self.process_clean_summary()
 
-        # 使用图片选择器展示clean_summary图片（左右布局）
+
         if 'clean_summary' in self.image_files:
             images = self.image_files['clean_summary']
             if images:
@@ -4097,8 +4099,8 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         return html
         
     def _generate_correlation_section(self):
-        """生成相关性分析部分"""
-        # 添加样本相关性说明
+        
+
         html = '''
         <p class="para-no-indent">
             使用"皮尔森系数"对样本间相关性进行数值量化，代表生物学重复样本之间的一致性或可复现性。
@@ -4118,10 +4120,10 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         '''
         
-        # 添加相关性分析结果
+
         html += self.process_correlation()
         
-        # 查找所有相关性图片 - 遍历所有目录
+
         corr_imgs = []
         for dir_path, imgs in self.image_files.items():
             for img in imgs:
@@ -4140,10 +4142,10 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         return html
         
     def _generate_screening_section(self):
-        """生成筛选结果部分"""
+        
         html = self.process_count_summary()
 
-        # 收集图片
+
         rra_imgs = self.image_files.get('RRA', [])
         mapped_imgs = [i for i in rra_imgs if 'mapped_sgrna' in i['name'].lower()]
         missed_imgs = [i for i in rra_imgs if 'missed_sgrna' in i['name'].lower()]
@@ -4155,7 +4157,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 if 'density' in img['name'].lower():
                     density_imgs.append(img)
 
-        # 定义 Tab 数据结构
+
         tabs_data = []
         if mapped_imgs:
             tabs_data.append(("Mapped sgRNA统计", mapped_imgs, "展示sgRNA文库的比对情况，包括成功比对到参考序列的sgRNA数量（Mapped sgRNA）、未能比对上的sgRNA数量（Missed sgRNA）以及sgRNA覆盖度的Gini系数分布。"))
@@ -4171,7 +4173,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             html += '<p class="para-no-indent">展示sgRNA文库的比对情况，包括成功比对到参考序列的sgRNA数量（Mapped sgRNA）、未能比对上的sgRNA数量（Missed sgRNA）以及sgRNA覆盖度的Gini系数分布。</p>'
 
             html += '<div class="modern-img-group" style="margin-top:20px;">'
-            # 生成 Tab 头部
+
             html += '<div class="modern-tab-header">'
             for i, (tab_name, _, _) in enumerate(tabs_data):
                 active_cls = " active" if i == 0 else ""
@@ -4179,27 +4181,27 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 html += f'<div class="modern-tab-item{active_cls}" onclick="switchModernTab(this, \'{target_id}\', \'sgrna\')">{tab_name}</div>'
             html += '</div>'
 
-            # 生成 Tab 内容
+
             for i, (_, imgs, desc) in enumerate(tabs_data):
                 active_cls = " active" if i == 0 else ""
                 target_id = f"sgrna_tab_{i}"
                 html += f'<div class="modern-tab-content{active_cls}" id="{target_id}">'
 
-                # 这里简单展示该类别下的第一张图片（或复用 generate_image_selector 的无外框版本）
-                # 为了适配参考图，这里直接生成单图并把描述文字放在下方
+
+
                 img = imgs[0]
                 img_path = img.get('output_path', img['path']).replace('\\', '/')
-                html += f'<div style="text-align: center;"><img src="{img_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div>'
+                html += f'<div style="text-align: center;"><div class="image-container" ondblclick="toggleFullscreen(this)"><img src="{img_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div></div>'
                 html += f'<p class="plain-field-desc" style="text-align: left; margin-top: 20px;">{desc}</p>'
 
                 html += '</div>'
 
-            html += '</div>'  # 结束 modern-img-group
+            html += '</div>'
 
         return html
 
     def _generate_rra_section(self):
-        """生成筛选结果部分"""
+        
         html = '''
         <p class="para-no-indent">
             使用MAGeCK软件的RRA（robust rank aggregation）算法对样本间差异基因排序，RRA得分代表基因的必要性（essential gene）。RRA得分越低，则对于细胞生长更重要。
@@ -4207,39 +4209,39 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         '''
 
-        # 获取RRA目录下的图片
+
         rra_imgs = self.image_files.get('RRA', [])
 
-        # 1. 读取 gene_summary.csv 并分别显示正筛选和负筛选表格
+
         gene_summary_files = list(self.data_dir.glob('*.gene_summary.csv'))
         if gene_summary_files:
             gene_summary_file = gene_summary_files[0]
             df = self.read_csv(str(gene_summary_file))
             if df is not None:
-                # 从文件名提取项目ID用于显示
+
                 file_stem = gene_summary_file.stem
 
-                # 获取CSV文件的相对路径（复制后的路径）
+
                 gene_summary_rel_path = None
                 for rel_path, files in self.data_files.items():
                     for f in files:
                         if f['path'] == str(gene_summary_file):
-                            # 清理路径
+
                             clean = rel_path.replace('./', '').replace('.', '').lstrip('/').strip('/')
                             gene_summary_rel_path = 'data/' + (clean + '/' if clean else '') + gene_summary_file.name
                             break
                     if gene_summary_rel_path:
                         break
 
-                # 分离正筛选和负筛选的列
+
                 neg_cols = ['id', 'num', 'neg|score', 'neg|p-value', 'neg|fdr', 'neg|rank', 'neg|goodsgrna', 'neg|lfc']
                 pos_cols = ['id', 'num', 'pos|score', 'pos|p-value', 'pos|fdr', 'pos|rank', 'pos|goodsgrna', 'pos|lfc']
 
-                # 只保留存在的列
+
                 neg_cols_exist = [c for c in neg_cols if c in df.columns]
                 pos_cols_exist = [c for c in pos_cols if c in df.columns]
 
-                # 重命名列（去掉neg|和pos|前缀）
+
                 df_neg = df[neg_cols_exist].copy()
                 df_pos = df[pos_cols_exist].copy()
 
@@ -4251,17 +4253,17 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 df_neg.rename(columns=rename_dict_neg, inplace=True)
                 df_pos.rename(columns=rename_dict_pos, inplace=True)
 
-                # 按rank升序排序
+
                 if 'rank' in df_neg.columns:
                     df_neg = df_neg.sort_values(by='rank', ascending=True)
                 if 'rank' in df_pos.columns:
                     df_pos = df_pos.sort_values(by='rank', ascending=True)
 
-                # ========== 负筛选部分：表格 + 图片 ==========
+
                 html += '<h3>负筛选结果</h3>'
                 html += self.generate_table_html(df_neg, f"{file_stem} 负筛选基因排名", max_rows=10, relative_path=gene_summary_rel_path, enable_search=True, enable_filter=True, fixed_column_width=True)
 
-                # 负筛选字段说明
+
                 html += '''
                 <p style="font-size: 12px; color: #666; margin-top: 10px;">
                     <strong>字段说明：</strong><br>
@@ -4276,7 +4278,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 </p>
                 '''
 
-                # ========== 负筛选图片（合并为选项卡） ==========
+
                 rankview_neg_imgs = [i for i in rra_imgs if 'rankview_negative' in i['name'].lower()]
                 scatterview_neg_imgs = [i for i in rra_imgs if 'scatterview_negative' in i['name'].lower()]
                 sgrnaview_neg_imgs = [i for i in rra_imgs if 'sgrnaview_negative' in i['name'].lower()]
@@ -4291,7 +4293,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
                 if neg_tabs_data:
                     html += '<div class="modern-img-group" style="margin-top:20px;">'
-                    # 生成 Tab 头部
+
                     html += '<div class="modern-tab-header">'
                     for i, (tab_name, _, _) in enumerate(neg_tabs_data):
                         active_cls = " active" if i == 0 else ""
@@ -4299,7 +4301,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                         html += f'<div class="modern-tab-item{active_cls}" onclick="switchModernTab(this, \'{target_id}\', \'neg_sgrna\')">{tab_name}</div>'
                     html += '</div>'
 
-                    # 生成 Tab 内容
+
                     for i, (_, imgs, desc) in enumerate(neg_tabs_data):
                         active_cls = " active" if i == 0 else ""
                         target_id = f"neg_sgrna_tab_{i}"
@@ -4307,17 +4309,17 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
                         img = imgs[0]
                         img_path = img.get('output_path', img['path']).replace('\\', '/')
-                        html += f'<div style="text-align: center;"><img src="{img_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div>'
+                        html += f'<div style="text-align: center;"><div class="image-container" ondblclick="toggleFullscreen(this)"><img src="{img_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div></div>'
                         html += f'<p class="plain-field-desc" style="text-align: left; margin-top: 20px;">{desc}</p>'
 
                         html += '</div>'
                     html += '</div>'
 
-                # ========== 正筛选部分：表格 + 图片 ==========
+
                 html += '<h3>正筛选结果</h3>'
                 html += self.generate_table_html(df_pos, f"{file_stem} 正筛选基因排名", max_rows=10, relative_path=gene_summary_rel_path, enable_search=True, enable_filter=True, fixed_column_width=True)
 
-                # 正筛选字段说明
+
                 html += '''
                 <p style="font-size: 12px; color: #666; margin-top: 10px;">
                     <strong>字段说明：</strong><br>
@@ -4332,7 +4334,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 </p>
                 '''
 
-                # ========== 正筛选图片（合并为选项卡） ==========
+
                 rankview_pos_imgs = [i for i in rra_imgs if 'rankview_positive' in i['name'].lower()]
                 scatterview_pos_imgs = [i for i in rra_imgs if 'scatterview_positive' in i['name'].lower()]
                 sgrnaview_pos_imgs = [i for i in rra_imgs if 'sgrnaview_positive' in i['name'].lower()]
@@ -4360,26 +4362,26 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                         html += f'<div class="modern-tab-content{active_cls}" id="{target_id}">'
                         img = imgs[0]
                         img_path = img.get('output_path', img['path']).replace('\\', '/')
-                        html += f'<div style="text-align: center;"><img src="{img_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div>'
+                        html += f'<div style="text-align: center;"><div class="image-container" ondblclick="toggleFullscreen(this)"><img src="{img_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div></div>'
                         html += f'<p class="plain-field-desc" style="text-align: left; margin-top: 20px;">{desc}</p>'
                         html += '</div>'
                     html += '</div>'
 
-        # 3. 读取 sgrna_summary.csv 并显示表格（动态匹配文件名）
+
         sgrna_summary_files = list(self.data_dir.glob('*.sgrna_summary.csv'))
         if sgrna_summary_files:
             sgrna_summary_file = sgrna_summary_files[0]
             df = self.read_csv(str(sgrna_summary_file))
             if df is not None:
-                # 从文件名提取项目ID用于显示
+
                 file_stem = sgrna_summary_file.stem
 
-                # 获取CSV文件的相对路径
+
                 sgrna_summary_rel_path = None
                 for rel_path, files in self.data_files.items():
                     for f in files:
                         if f['path'] == str(sgrna_summary_file):
-                            # 清理路径
+
                             clean = rel_path.replace('./', '').replace('.', '').lstrip('/').strip('/')
                             sgrna_summary_rel_path = 'data/' + (clean + '/' if clean else '') + sgrna_summary_file.name
                             break
@@ -4389,7 +4391,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 html += '<h3>sgRNA 统计汇总</h3>'
                 html += self.generate_table_html(df, f"{file_stem} 数据", relative_path=sgrna_summary_rel_path, enable_search=True, enable_filter=True)
         
-        # 添加sgRNA表格字段说明
+
         html += '''
         <p style="font-size: 12px; color: #666; margin-top: 10px;">
             <strong>字段说明：</strong><br>
@@ -4410,21 +4412,21 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             high_in_treatment：布尔值（True/False），指示该 sgRNA 在处理组中的平均丰度是否高于对照组。
         </p>
         '''
-        # 4. 显示 Scatter Plot 图片（原有的散点图）
+
         if 'RRA' in self.image_files:
             rra_imgs = self.image_files['RRA']
 
-            # 过滤出Scatter Plot图片（排除ScatterView）
+
             scatter_imgs = [i for i in rra_imgs if 'scatter' in i['name'].lower() and 'scatterview' not in i['name'].lower() and 'KEGG' not in i['name'] and 'GO' not in i['name']]
             if scatter_imgs:
                 html += '<p style="font-size: 13px; color: #333; margin: 10px 0;">展示全正/负向筛选基因的logFC分布，同时标注出logFC最高的五个基因。</p>'
                 html += self.generate_image_selector(scatter_imgs, "rra_scatter", "散点图")
 
-        # 5. 显示其他RRA图片（Volcano Plot等）
+
         if 'RRA' in self.image_files:
             rra_imgs = self.image_files['RRA']
 
-            # 过滤掉Rank、Scatter、KEGG、GO以及新增的图片类型
+
             other_imgs = [i for i in rra_imgs
                           if 'rank' not in i['name'].lower()
                           and 'rankview' not in i['name'].lower()
@@ -4437,7 +4439,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                           and 'KEGG' not in i['name']
                           and 'GO' not in i['name']]
             if other_imgs:
-                # 检查是否有Volcano Plot，单独处理（描述移入容器内）
+
                 volcano_imgs = [i for i in other_imgs if 'volcano' in i['name'].lower()]
                 non_volcano_imgs = [i for i in other_imgs if 'volcano' not in i['name'].lower()]
 
@@ -4448,7 +4450,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                     html += '<div class="modern-img-group" style="margin-top:20px;">'
                     html += f'<div class="modern-tab-header"><div class="modern-tab-item active">火山图</div></div>'
                     html += f'<div class="modern-tab-content active" id="volcano_tab_0">'
-                    html += f'<div style="text-align: center;"><img src="{volcano_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div>'
+                    html += f'<div style="text-align: center;"><div class="image-container" ondblclick="toggleFullscreen(this)"><img src="{volcano_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div></div>'
                     html += f'<p class="plain-field-desc" style="text-align: left; margin-top: 20px;">{volcano_desc}</p>'
                     html += '</div></div>'
 
@@ -4458,8 +4460,8 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         return html
         
     def _generate_enrichment_section(self):
-        """生成富集分析部分"""
-        # GSEA富集分析介绍
+        
+
         gsea_intro = '''
         <div class="gsea-intro">
             <p class="para-no-indent">
@@ -4527,13 +4529,13 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         html = gsea_intro
         
-        # 富集分析表格每页显示行数（紧凑布局）
+
         enrichment_max_rows = 5
         
-        # 获取RRA目录下的图片
+
         rra_imgs = self.image_files.get('RRA', [])
         
-        # ========== GO富集分析（表格 + 图片）==========
+
         html += '<h3>GO富集分析</h3>'
         
         go_files = [
@@ -4547,32 +4549,32 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             if go_file.exists():
                 df = self.read_csv(str(go_file))
                 if df is not None:
-                    # 选择主要列显示（避免列太多）
+
                     cols_to_show = ['ID', 'Description', 'NES', 'pvalue', 'p.adjust', 'Count']
                     available_cols = [c for c in cols_to_show if c in df.columns]
                     if available_cols:
                         df_display = df[available_cols].copy()
-                        # 获取CSV文件的相对路径
+
                         rel_path = self.get_csv_relative_path(str(go_file))
-                        # 添加GO子类标题用于导航
+
                         html += f'<h4 class="subtitle-red">{go_title}</h4>'
                         html += self.generate_table_html(df_display, go_title, max_rows=enrichment_max_rows, relative_path=rel_path)
-                        # 只在最后一个GO表格后添加字段说明
+
                         if i == len(go_files) - 1:
                             html += self._generate_go_field_descriptions()
         
-        # GO富集图片
+
         go_imgs = [i for i in rra_imgs if 'GO' in i['name']]
         if go_imgs:
             go_desc = "GO是基因本体论联合会建立的一个数据库，旨在建立一个适用于各种物种的、对基因和蛋白功能进行限定和描述的，并能随着研究不断深入而更新的语义词汇标准，涵盖了基因的细胞组分（cellular component）、分子功能（molecular function）、生物学过程（biological process）。以下对每一类的Top5进行展示。"
-            # 构造自定义容器，将描述移入图片容器内
+
             if len(go_imgs) == 1:
                 go_path = go_imgs[0].get('output_path', go_imgs[0]['path']).replace('\\', '/')
                 html += f'''
                 <div class="modern-img-group" style="margin-top:20px;">
                     <div class="modern-tab-header"><div class="modern-tab-item active">GO富集分析</div></div>
                     <div class="modern-tab-content active" id="go_enrichment_tab_0">
-                        <div style="text-align: center;"><img src="{go_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div>
+                        <div class="image-container" ondblclick="toggleFullscreen(this)"><img src="{go_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div>
                         <p class="plain-field-desc" style="text-align: left; margin-top: 20px;">{go_desc}</p>
                     </div>
                 </div>'''
@@ -4597,7 +4599,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                             img_path = img.get('output_path', img['path']).replace('\\', '/')
                             show_class = 'show active' if idx == 0 else ''
                             html += f'<div class="tab-pane fade {show_class}" id="go_enrichment_{gk}-{idx}">'
-                            html += f'<div style="text-align: center;"><img src="{img_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div>'
+                            html += f'<div style="text-align: center;"><div class="image-container" ondblclick="toggleFullscreen(this)"><img src="{img_path}" style="max-width: 100%; max-height: 500px; object-fit: contain;"></div></div>'
                             if idx == 0:
                                 html += f'<p class="plain-field-desc" style="text-align: left; margin-top: 20px;">{go_desc}</p>'
                             html += '</div>'
@@ -4609,51 +4611,51 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                         html += '</div></div></div>'
                 html += '</div>'
         
-        # ========== KEGG富集分析（表格 + 图片）==========
+
         html += '<h3>KEGG通路分析</h3>'
         
         kegg_file = self.data_dir / 'RRA' / 'KEGG.csv'
         
-        # 读取KEGG数据建立ID和Description的映射
+
         kegg_desc_map = {}
         if kegg_file.exists():
             df = self.read_csv(str(kegg_file))
             if df is not None:
-                # 显示KEGG表格
+
                 cols_to_show = ['ID', 'Description', 'NES', 'pvalue', 'p.adjust', 'geneID', 'Count']
                 available_cols = [c for c in cols_to_show if c in df.columns]
                 if available_cols:
                     df_display = df[available_cols].copy()
-                    # 获取CSV文件的相对路径
+
                     rel_path = self.get_csv_relative_path(str(kegg_file))
                     html += self.generate_table_html(df_display, 'KEGG通路分析', max_rows=enrichment_max_rows, relative_path=rel_path)
-                    # 添加KEGG字段说明
+
                     html += self._generate_kegg_field_descriptions()
                 
-                # 建立ID到Description的映射
+
                 if 'ID' in df.columns and 'Description' in df.columns:
                     for _, row in df.iterrows():
                         kegg_desc_map[row['ID']] = row['Description']
         
-        # KEGG富集图片 - 拆分为上下两个独立的区块
+
         kegg_bubble_imgs = [i for i in rra_imgs if i['name'].lower() == 'kegg.png']
         kegg_pathway_imgs = [i for i in rra_imgs if 'kegg' in i['name'].lower() and i['name'].lower() != 'kegg.png']
 
         if kegg_bubble_imgs or kegg_pathway_imgs:
             html += '<p class="para-no-indent" style="margin-top: 20px;">KEGG是系统分析基因功能、基因组信息的数据库，它整合了基因组学、生物化学以及系统功能组学的信息，KEGG富集分析是进行生物体内代谢分析、代谢网络分析等研究的重要方法。</p>'
 
-            # ==================== KEGG气泡图区块 ====================
+
             if kegg_bubble_imgs:
                 html += '<div class="title-bar-red">KEGG气泡图</div>'
                 html += '<p class="para-no-indent">对Top10的通路展示气泡图。</p>'
                 html += self.generate_image_selector(kegg_bubble_imgs, "kegg_bubble", "KEGG气泡图")
 
-            # ==================== KEGG通路区块 ====================
+
             if kegg_pathway_imgs:
                 html += '<div class="title-bar-red">KEGG通路</div>'
                 html += '<p class="para-no-indent">对Top10的通路展示GSEA通路图。</p>'
 
-                # 为每个通路图添加对应的 Description
+
                 for img in kegg_pathway_imgs:
                     img_name = img['name']
                     img_id = img_name.replace('.png', '').replace('.jpg', '')
@@ -4662,7 +4664,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
                 html += self.generate_image_selector(kegg_pathway_imgs, "kegg_pathway", "KEGG通路", side_by_side=True)
 
-                # 底部 GSEA 峰峦图的详细说明
+
                 html += '''
                 <div style="margin-top: 20px; color: #555; font-size: 14px; line-height: 1.8;">
                     <p class="para-no-indent" style="margin-bottom: 5px;">具体通路图组成如下：</p>
@@ -4677,7 +4679,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         return html
     
     def _generate_go_field_descriptions(self):
-        """生成GO富集分析表格字段说明"""
+        
         return '''
         <div style="font-size: 12px; color: #666; margin: 10px 0 20px 0; padding: 10px; background: #f9f9f9; border-radius: 4px;">
             <strong style="color: #333;">字段说明：</strong><br>
@@ -4693,7 +4695,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         '''
     
     def _generate_kegg_field_descriptions(self):
-        """生成KEGG富集分析表格字段说明"""
+        
         return '''
         <div style="font-size: 12px; color: #666; margin: 10px 0 20px 0; padding: 10px; background: #f9f9f9; border-radius: 4px;">
             <strong style="color: #333;">字段说明：</strong><br>
@@ -4710,7 +4712,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         '''
         
     def _generate_method_section(self):
-        """生成方法说明部分"""
+        
         return '''
         <h4>MAGeCKFlute 分析流程</h4>
         <p class="para-no-indent">
@@ -4755,7 +4757,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         '''
         
     def _generate_references_section(self):
-        """生成参考文献部分"""
+        
         return '''
 
         <ol style="margin-left: 20px; line-height: 2; font-size: 13px; color: #555;">
@@ -4789,10 +4791,10 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         '''
 
 
-# ==================== 主函数 ====================
+
 
 def main():
-    """主函数"""
+    
     parser = argparse.ArgumentParser(
         description='自动化网页报告生成脚本',
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -4832,18 +4834,18 @@ def main():
     
     args = parser.parse_args()
     
-    # 创建报告生成器
+
     generator = ReportGenerator(
         data_dir=args.data_dir,
         output_dir=args.output_dir,
         project_name=args.name
     )
     
-    # 只有明确指定了 project-id 才覆盖自动检测的结果
+
     if args.project_id:
         generator.project_id = args.project_id
     
-    # 生成报告
+
     print("=" * 50)
     print("开始生成网页报告...")
     print("=" * 50)
