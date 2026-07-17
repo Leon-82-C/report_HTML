@@ -242,14 +242,10 @@ class ReportGenerator:
         table_classes = 'gy table table-striped table-bordered'
         if fixed_column_width and len(columns) > 1:
 
-            first_col_width = '40ch'
-            remaining_cols = len(columns) - 1
-            other_col_width = f'calc((100% - {first_col_width}) / {remaining_cols})' if remaining_cols > 0 else 'auto'
-
             colwidth_styles = ''
             table_classes = 'gy table table-striped table-bordered fixed-first-col'
             headers = ''.join([
-                f'<th onclick="sortTableByColumn(\'{table_id}\', {i})" style="cursor:pointer; width: {first_col_width if i == 0 else other_col_width} !important;">{col}<span class="sort-indicator"></span></th>'
+                f'<th onclick="sortTableByColumn(\'{table_id}\', {i})" style="cursor:pointer">{col}<span class="sort-indicator"></span></th>'
                 for i, col in enumerate(columns)
             ])
         else:
@@ -990,7 +986,6 @@ class ReportGenerator:
     width: 100%;
     background-color: #fff;
     margin-bottom: 40px;
-    page-break-after: always;
     box-sizing: border-box;
 }
 /* 封面专用内容宽：与正文容器一致 1200px，适配宽屏横版 */
@@ -1575,6 +1570,13 @@ h4.subtitle-black {
     padding: 20px;
     margin: 20px 0;
     background: #fff;
+    overflow: hidden;
+}
+
+/* 报告内容区图片：宽度自适应容器，避免窄屏溢出 */
+.report-section img {
+    max-width: 100%;
+    height: auto;
 }
 
 /* 项目摘要无样式列表 */
@@ -1765,7 +1767,8 @@ hr {
 /* 表格样式 - gy类 */
 .gy {
     font-family: 'Source Sans 3', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
-    width: 100%;
+    width: auto;
+    min-width: 100%;
     border-collapse: collapse;
     margin: 15px auto;
 }
@@ -1773,7 +1776,8 @@ hr {
 /* 固定列宽表格样式 */
 .gy.fixed-first-col {
     table-layout: fixed;
-    width: 100%;
+    width: auto;
+    min-width: 100%;
 }
 
 /* 固定列宽表格的列宽设置 */
@@ -2093,6 +2097,18 @@ hr {
     .image-list-sidebar {
         width: 100%;
         max-height: 200px;
+    }
+
+    /* 现代版图片选择器：窄屏改为上下堆叠，图片占满宽度，选项换行排在下方 */
+    .modern-img-body {
+        flex-direction: column;
+    }
+    .modern-img-list {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        max-height: none;
+        overflow-x: auto;
     }
 }
 
@@ -2474,6 +2490,104 @@ th.sorted-desc .sort-indicator::before {
     content: "↓";
     opacity: 1;
     color: #da1e33;
+}
+
+/* ========== 笔记本/窄屏适配：固定列表格改横向滚动，避免数据挤爆格子 ========== */
+@media (max-width: 1400px) {
+    /* 启用横向滑动，惯性滚动，底部留白容纳滚动条 */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 8px 0;
+        padding-bottom: 4px;
+    }
+
+}
+
+/* 手机/平板竖屏适配 */
+@media (max-width: 768px) {
+    /* 横向滑动容器：启用 iOS 惯性滚动，给出底部间距容纳滚动条 */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 8px 0;
+        padding-bottom: 4px;
+    }
+
+    /* 表格整体缩小字号与内边距；保持单元格不折行，超出时横向滚动 */
+    .gy {
+        margin: 8px auto;
+    }
+    .gy th {
+        font-size: 0.85em;
+        padding: 8px 8px;
+    }
+    .gy td {
+        font-size: 0.82em;
+        padding: 6px 8px;
+    }
+
+    /* 工具栏：取消桌面端的负 margin 错位，改为纵向堆叠撑满宽度 */
+    .modern-table-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-top: 0;
+        margin-bottom: 8px;
+    }
+    .modern-search {
+        width: 100%;
+    }
+    .modern-search input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .modern-filter-btn {
+        justify-content: center;
+    }
+
+    /* 分页控件：纵向居中堆叠，加大点击热区 */
+    .table-pagination {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 8px 10px;
+    }
+    .pagination-info {
+        text-align: center;
+        font-size: 12px;
+    }
+    .pagination-controls {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .page-num {
+        min-width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+    .page-arrow {
+        min-width: 36px;
+        font-size: 16px;
+        text-align: center;
+    }
+    .page-nav {
+        padding: 6px 8px;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    /* 表格标题/下载链接缩小字号 */
+    .name_table {
+        margin: 6px 0 2px 0;
+    }
+    .table-caption-link {
+        font-size: 14px;
+    }
+    .table-caption-link .download-icon svg {
+        width: 16px;
+        height: 16px;
+    }
 }
 
 /* 表格分页样式 —— 新版精简风格 */
@@ -3844,35 +3958,30 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 <span class="cover-protocol">{protocol_text}</span>
             </div>
             </div>
-        </div>
-'''
 
-        html += f'''
-<br>
-<header class="report-header">
-<div class="report-header-box">
-    <div class="report-meta-grid">
-        <div class="report-meta-row">
-            <span class="report-meta-label">Project ID</span>
-            <span class="report-meta-value">{self.project_id}</span>
+            <header class="report-header">
+            <div class="report-header-box">
+                <div class="report-meta-grid">
+                    <div class="report-meta-row">
+                        <span class="report-meta-label">Project ID</span>
+                        <span class="report-meta-value">{self.project_id}</span>
+                    </div>
+                    <div class="report-meta-row">
+                        <span class="report-meta-label">Data Type</span>
+                        <span class="report-meta-value">CRISPR Library Screening</span>
+                    </div>
+                    <div class="report-meta-row">
+                        <span class="report-meta-label">Report Type</span>
+                        <span class="report-meta-value">{self.project_name}</span>
+                    </div>
+                    <div class="report-meta-row">
+                        <span class="report-meta-label">Report Date</span>
+                        <span class="report-meta-value">{self.report_date}</span>
+                    </div>
+                </div>
+            </div>
+            </header>
         </div>
-        <div class="report-meta-row">
-            <span class="report-meta-label">Data Type</span>
-            <span class="report-meta-value">CRISPR Library Screening</span>
-        </div>
-        <div class="report-meta-row">
-            <span class="report-meta-label">Report Type</span>
-            <span class="report-meta-value">{self.project_name}</span>
-        </div>
-        <div class="report-meta-row">
-            <span class="report-meta-label">Report Date</span>
-            <span class="report-meta-value">{self.report_date}</span>
-        </div>
-    </div>
-</div>
-</header>
-<br><br>
-
 '''
 
         html += self._generate_section('overview', '1 Project Summary', self._generate_overview_section())
