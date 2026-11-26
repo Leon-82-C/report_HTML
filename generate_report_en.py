@@ -9,7 +9,6 @@ import sys
 import argparse
 import shutil
 from pathlib import Path
-from datetime import datetime
 import re
 import base64
 
@@ -31,7 +30,6 @@ class ReportGenerator:
         self.output_dir = Path(output_dir)
         self.project_name = project_name
         self.project_id = self._detect_project_id()
-        self.report_date = datetime.now().strftime("%Y-%m-%d")
         self.protocol_number = input("Enter protocol number: ").strip()
         
         self.data_files = {}
@@ -181,7 +179,7 @@ class ReportGenerator:
                     print(f"Failed to copy static image {img_name}: {e}")
         
     def read_csv(self, file_path):
-        
+
         if pd is None:
             return None
         try:
@@ -189,7 +187,14 @@ class ReportGenerator:
         except Exception as e:
             print(f"Failed to read CSV {file_path}: {e}")
             return None
-    
+
+    @staticmethod
+    def _percent_to_numeric(series):
+        """Convert columns like '87.40%' (string with % suffix) to numeric for comparison/calculation"""
+        if pd is None or series.dtype != object:
+            return series
+        return pd.to_numeric(series.astype(str).str.rstrip('%').str.strip(), errors='coerce')
+
     def generate_stats_html(self, stats_data):
         
         html = '<div class="stats-grid">'
@@ -501,15 +506,15 @@ class ReportGenerator:
             elif 'gini_ratio' in name.lower():
                 group_name = 'gini_ratio'
                 display_name = 'Gini Coefficient Distribution'
-            elif 'kegg' in name.lower() and name.lower() != 'kegg.png':
+            elif 'kegg' in name.lower() and name.lower() not in ('kegg.png', 'kegg.svg'):
 
                 group_name = 'kegg_pathway'
                 desc = img.get('description', name.replace('KEGG_', '').replace('_', ' '))
                 display_name = 'KEGG Pathways'
-            elif 'kegg.png' == name.lower():
+            elif name.lower() in ('kegg.png', 'kegg.svg'):
                 group_name = 'kegg_bubble'
                 display_name = 'KEGG Bubble Plot'
-            elif 'go.png' == name.lower():
+            elif name.lower() in ('go.png', 'go.svg'):
                 group_name = 'go'
                 display_name = 'GO Enrichment Analysis'
             elif 'go_bp' in name.lower():
@@ -578,7 +583,7 @@ class ReportGenerator:
             <div class="modern-img-group">
                 <div class="modern-img-header">
                     <span>{display_name}</span>
-                    <span class="badge">{len(images)}张</span>
+                    <span class="badge">{len(images)} images</span>
                 </div>
                 <div class="modern-img-body">
                     <div class="modern-img-view">
@@ -603,7 +608,7 @@ class ReportGenerator:
 
 
         for idx, img in enumerate(images):
-            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '')
+            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '').replace('.svg', '')
             active_class = 'active' if idx == 0 else ''
 
             html += f'''
@@ -631,7 +636,7 @@ class ReportGenerator:
             <div class="modern-img-group">
                 <div class="modern-img-header">
                     <span>{display_name}</span>
-                    <span class="badge">1 张</span>
+                    <span class="badge">1 image</span>
                 </div>
                 <div class="modern-img-body-stacked">
                     <div class="image-container" ondblclick="toggleFullscreen(this)">
@@ -646,14 +651,14 @@ class ReportGenerator:
             <div class="modern-img-group">
                 <div class="modern-img-header">
                     <span>{display_name}</span>
-                    <span class="badge">{img_count} 张</span>
+                    <span class="badge">{img_count} images</span>
                 </div>
                 <div class="modern-img-body-stacked">
                     <div class="image-tabs-wrapper">
                         <ul class="image-tab-list" id="{group_id}Tabs">'''
 
         for idx, img in enumerate(images):
-            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '')
+            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '').replace('.svg', '')
             img_path = img.get('output_path', img['path']).replace('\\', '/')
             active_class = 'active' if idx == 0 else ''
 
@@ -669,7 +674,7 @@ class ReportGenerator:
                     <div class="tab-content" id="{group_id}Content">'''
 
         for idx, img in enumerate(images):
-            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '')
+            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '').replace('.svg', '')
             img_path = img.get('output_path', img['path']).replace('\\', '/')
             show_class = 'show active' if idx == 0 else ''
 
@@ -718,6 +723,7 @@ class ReportGenerator:
                     for col in ['Q20 (%)', 'Q30 (%)', 'GC (%)']:
                         if col in df.columns:
 
+                            df[col] = self._percent_to_numeric(df[col])
                             max_val = df[col].max()
                             if max_val <= 1:
                                 df[col] = (df[col] * 100).round(2)
@@ -771,6 +777,7 @@ class ReportGenerator:
 
                 for col in ['Mapping Rate (%)']:
                     if col in df.columns:
+                        df[col] = self._percent_to_numeric(df[col])
                         max_val = df[col].max()
                         if max_val <= 1:
                             df[col] = (df[col] * 100).round(2)
@@ -981,14 +988,14 @@ class ReportGenerator:
     
     def _get_style_css(self):
         
-        return '''/* ========== 封面页：宽屏横版，左文右图布局 ========== */
+        return '''/* ========== Cover page: wide-screen horizontal layout, left-text right-image ========== */
 .report-cover {
     width: 100%;
     background-color: #fff;
     margin-bottom: 40px;
     box-sizing: border-box;
 }
-/* 封面专用内容宽：与正文容器一致 1200px，适配宽屏横版 */
+/* Cover content width: 1200px, same as body container, for wide-screen horizontal layout */
 .report-cover-inner {
     max-width: 1200px;
     margin: 0 auto;
@@ -997,7 +1004,7 @@ class ReportGenerator:
     padding: 0 24px;
 }
 
-/* 顶部：左侧 logo.png */
+/* Top: logo.png on the left */
 .cover-header {
     display: flex;
     justify-content: flex-start;
@@ -1013,7 +1020,7 @@ class ReportGenerator:
     display: block;
     object-fit: contain;
 }
-/* 主体：横版左右布局，左文右图 */
+/* Main: horizontal left-right layout, left-text right-image */
 .cover-body {
     background-color: #ffffff;
     display: flex;
@@ -1024,7 +1031,7 @@ class ReportGenerator:
     gap: 40px;
     min-height: 420px;
 }
-/* 左侧：标题+红标，统一左对齐 */
+/* Left: title + red badge, left-aligned */
 .cover-body-upper {
     display: flex;
     flex-direction: column;
@@ -1067,7 +1074,7 @@ class ReportGenerator:
     letter-spacing: 0.35em;
     text-indent: 0.35em;
 }
-/* 右侧：背景插画，整体位于画面右半部分 */
+/* Right: background illustration, positioned in the right half */
 .cover-artwork {
     flex: 1 1 auto;
     min-width: 0;
@@ -1079,7 +1086,7 @@ class ReportGenerator:
     object-fit: contain;
     object-position: center center;
 }
-/* 左下角：协议编号 */
+/* Bottom-left: protocol number */
 .cover-footer {
     padding: 0 0 16px;
     background: #ffffff;
@@ -1099,7 +1106,7 @@ class ReportGenerator:
     .cover-header {
         padding: 16px 0 10px;
     }
-    /* 小屏回退为纵向堆叠 */
+    /* Small screens: fall back to vertical stacking */
     .cover-body {
         flex-direction: column;
         align-items: flex-start;
@@ -1125,7 +1132,7 @@ class ReportGenerator:
     }
 }
 
-/* 基础样式重置 */
+/* Base style reset */
 html, body, div, ul, ol {
     margin: 0;
     padding: 0;
@@ -1148,7 +1155,7 @@ a:hover {
     text-decoration: underline;
 }
 
-/* 固定顶部导航 */
+/* Fixed top navigation */
 .fixed-top-nav {
     position: fixed;
     top: 0;
@@ -1176,7 +1183,7 @@ a:hover {
     height: 30px;
 }
 
-/* ========== 侧边目录：Quick Navigation卡片 ========== */
+/* ========== Sidebar TOC: Quick Navigation card ========== */
 .toc-sidebar {
     position: fixed;
     left: 16px;
@@ -1235,7 +1242,7 @@ a:hover {
     padding: 8px 0 14px;
 }
 
-/* tocify 嵌在侧栏内：Cancel插件默认 fixed/边框 */
+/* tocify embedded in sidebar: override plugin default fixed/border */
 .toc-sidebar .tocify {
     position: relative !important;
     left: auto !important;
@@ -1268,7 +1275,7 @@ a:hover {
     text-decoration: none;
 }
 
-/* 一级（对应 h2）：默认灰蓝字 */
+/* Level 1 (h2): default gray-blue text */
 .toc-sidebar .tocify-header > .tocify-item > a {
     color: #5c6b7a;
     font-weight: 400;
@@ -1289,7 +1296,7 @@ a:hover {
     font-weight: 700;
 }
 
-/* 子章节有当前项时，父级一级仍显示高亮底 */
+/* When a sub-section item is active, parent level-1 still shows highlight */
 .toc-sidebar .tocify-header:has(.tocify-subheader li.active) > li.tocify-item:first-of-type {
     background: #DFE7F0;
 }
@@ -1299,7 +1306,7 @@ a:hover {
     font-weight: 700;
 }
 
-/* 二级（对应 h3）：缩进 */
+/* Level 2 (h3): indented */
 .toc-sidebar .tocify-subheader .tocify-item {
     padding: 8px 18px 8px 32px;
     margin: 0;
@@ -1330,29 +1337,29 @@ a:hover {
     margin-top: 6px;
 }
 
-/* 主内容区：使用对称边距实现视觉绝对居中 */
+/* Main content: symmetric margins for visual centering */
 .main-content {
-    margin-left: 280px;  /* 给左侧导航栏留出空间 */
-    margin-right: 280px; /* 右侧保持同等边距，强制整体内容居中 */
+    margin-left: 280px;  /* Make room for left sidebar */
+    margin-right: 280px; /* Right side keeps equal margin to force centering */
     padding-top: 30px;
     min-height: 100vh;
 }
 
-/* 内容容器：限制最大宽度 */
+/* Content container: limit max width */
 .report-container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 20px;
 }
 
-/* 当屏幕宽度小于 1600px 时，右侧边距收缩，优先保证内容宽度 */
+/* When screen < 1600px, shrink right margin to prioritize content width */
 @media (max-width: 1600px) {
     .main-content {
         margin-right: 30px;
     }
 }
 
-/* 移动端/小屏幕适配：隐藏侧边栏，两侧留白缩小 */
+/* Mobile/small screen: hide sidebar, reduce side margins */
 @media (max-width: 768px) {
     .toc-sidebar {
         display: none !important;
@@ -1366,7 +1373,7 @@ a:hover {
     }
 }
 
-/* 报告开头：标题 + 信息卡片 */
+/* Report header: title + info cards */
 .report-header {
     margin-bottom: 2rem;
 }
@@ -1379,7 +1386,7 @@ a:hover {
     margin: 30px 0 20px 0;
 }
 
-/* 由下向上：底部 #DFE7F0，向上渐浅至白 */
+/* Bottom to top: #DFE7F0 at bottom, fading to white */
 .report-header-box {
     padding: 28px 40px;
     background: linear-gradient(to top, #DFE7F0 0%, #ffffff 100%);
@@ -1426,7 +1433,7 @@ a:hover {
     }
 }
 
-/* 章节样式 */
+/* Section styles */
 .report-section {
     margin-bottom: 40px;
 }
@@ -1436,10 +1443,10 @@ a:hover {
     font-size: 24px;
     margin-bottom: 20px;
     padding-bottom: 10px;
-    /* 底部绿线已迁移至 .section-title-modern，不再冲突 */
+    /* Bottom green line moved to .section-title-modern, no longer conflicts */
 }
 
-/* 现代版大章节标题 */
+/* Modern section title */
 h2.section-title-modern {
     display: flex;
     align-items: center;
@@ -1481,16 +1488,16 @@ h2.section-title-modern .num-box {
     text-indent: 0;
 }
 
-/* 段落样式 */
+/* Paragraph styles */
 .paragraph {
     text-indent: 2em;
     line-height: 1.8;
     margin: 10px 0;
 }
 
-/* ---------- 项目摘要专用样式 ---------- */
+/* ---------- Project overview specific styles ---------- */
 
-/* 段落（无首 rows缩进） */
+/* Paragraph (no first-line indent) */
 .para-no-indent {
     text-indent: 0;
     line-height: 1.8;
@@ -1498,7 +1505,7 @@ h2.section-title-modern .num-box {
     margin: 10px 0;
 }
 
-/* 红 entries标题（Technical Overview） */
+/* Red entry title (Technical Overview) */
 .title-bar-red {
     border-left: 4px solid #da1e33;
     padding-left: 10px;
@@ -1508,7 +1515,7 @@ h2.section-title-modern .num-box {
     margin: 25px 0 15px 0;
 }
 
-/* 方块数字标题（Experimental Workflow） */
+/* Numbered box title (Experimental Workflow) */
 .title-num-block {
     display: flex;
     align-items: center;
@@ -1530,7 +1537,7 @@ h2.section-title-modern .num-box {
     line-height: 1;
 }
 
-/* 红色二级标题（1.1 Library Preparation等） */
+/* Red secondary title (1.1 Library Preparation etc.) */
 .subtitle-red,
 h4.subtitle-red {
     color: #da1e33;
@@ -1541,7 +1548,7 @@ h4.subtitle-red {
     font-weight: bold;
 }
 
-/* 黑色三级标题（用于 div，如GSEA小节标题） */
+/* Black tertiary title (for div, e.g. GSEA subsection title) */
 .subtitle-black {
     color: #000;
     font-size: 15px;
@@ -1549,7 +1556,7 @@ h4.subtitle-red {
     margin: 15px 0 10px 0;
 }
 
-/* h4三级标题（1.3.1 等）—— 缩进由外层 .sub-content-block 统一控制 */
+/* h4 tertiary title (1.3.1 etc.) — indentation controlled by outer .sub-content-block */
 h4.subtitle-black {
     color: #000;
     font-size: 15px;
@@ -1558,12 +1565,12 @@ h4.subtitle-black {
     text-indent: 0;
 }
 
-/* 缩进内容块 — 用于包裹需要整体缩进的子级内容 */
+/* Indented content block — wraps sub-content that needs overall indentation */
 .sub-content-block {
     padding-left: 2em;
 }
 
-/* 圆角信息框（fastq 说明框） */
+/* Rounded info box (fastq description box) */
 .rounded-info-box {
     border: 1px solid #ccc;
     border-radius: 12px;
@@ -1573,13 +1580,13 @@ h4.subtitle-black {
     overflow: hidden;
 }
 
-/* 报告内容区图片：宽度自适应容器，避免窄屏溢出 */
+/* Report content images: auto-fit container width, prevent narrow-screen overflow */
 .report-section img {
     max-width: 100%;
     height: auto;
 }
 
-/* 项目摘要无样式列表 */
+/* Project overview unstyled list */
 .overview-list {
     list-style: none;
     margin: 10px 0 10px 0;
@@ -1602,7 +1609,7 @@ h4.subtitle-black {
     font-weight: bold;
 }
 
-/* 浅灰公式框 */
+/* Light gray formula box */
 .gray-formula-box {
     background: #f4f5f7;
     padding: 15px 20px;
@@ -1613,7 +1620,7 @@ h4.subtitle-black {
     line-height: 2;
 }
 
-/* 现代版Image Selector外框 */
+/* Modern Image Selector outer frame */
 .modern-img-group {
     border: 2px solid #858d98;
     border-radius: 16px;
@@ -1622,7 +1629,7 @@ h4.subtitle-black {
     background: #fff;
 }
 
-/* 现代版带选项卡的图片组头部 */
+/* Modern image group header with tabs */
 .modern-tab-header {
     background: #858d98;
     border-radius: 16px 16px 0 0;
@@ -1662,7 +1669,7 @@ h4.subtitle-black {
     display: block;
 }
 
-/* 现代版Image Selector标题栏 */
+/* Modern Image Selector title bar */
 .modern-img-header {
     background: #858d98;
     color: #fff;
@@ -1680,7 +1687,7 @@ h4.subtitle-black {
     font-size: 13px;
 }
 
-/* 现代版Image Selector内容区 */
+/* Modern Image Selector content area */
 .modern-img-body {
     display: flex;
     padding: 20px;
@@ -1688,7 +1695,7 @@ h4.subtitle-black {
     background: #fff;
 }
 
-/* 现代版Image Gallery（左） */
+/* Modern Image Gallery (left) */
 .modern-img-view {
     flex: 1;
     text-align: center;
@@ -1700,7 +1707,7 @@ h4.subtitle-black {
     object-fit: contain;
 }
 
-/* 现代版图片按钮列表（右） */
+/* Modern image button list (right) */
 .modern-img-list {
     width: 300px;
     display: flex;
@@ -1711,7 +1718,7 @@ h4.subtitle-black {
     overflow-y: auto;
 }
 
-/* 现代版胶囊按钮 */
+/* Modern capsule button */
 .modern-img-btn {
     padding: 12px 20px;
     background: #f4f5f7;
@@ -1733,7 +1740,7 @@ h4.subtitle-black {
     font-weight: bold;
 }
 
-/* 上下布局内容区 */
+/* Stacked layout content area */
 .modern-img-body-stacked {
     padding: 20px;
     background: #fff;
@@ -1746,7 +1753,7 @@ h4.subtitle-black {
     padding-bottom: 15px;
 }
 
-/* 纯文本说明字段 */
+/* Plain text description field */
 .plain-field-desc {
     font-size: 13px;
     color: #555;
@@ -1754,7 +1761,7 @@ h4.subtitle-black {
     margin-top: 15px;
 }
 
-/* 分隔线 */
+/* Divider line */
 hr {
     border: none;
     height: 1px;
@@ -1764,7 +1771,7 @@ hr {
     padding: 0;
 }
 
-/* 表格样式 - gy类 */
+/* Table styles - gy class */
 .gy {
     font-family: 'Source Sans 3', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
     width: auto;
@@ -1773,14 +1780,14 @@ hr {
     margin: 15px auto;
 }
 
-/* 固定列宽表格样式 */
+/* Fixed column width table styles */
 .gy.fixed-first-col {
     table-layout: fixed;
     width: auto;
     min-width: 100%;
 }
 
-/* 固定列宽表格的列宽设置 */
+/* Fixed column width table column width settings */
 .gy.fixed-first-col th:first-child,
 .gy.fixed-first-col td:first-child {
     width: 40ch;
@@ -1790,7 +1797,7 @@ hr {
     text-overflow: ellipsis;
 }
 
-/* 表头样式：红底、白字、白色分割线 */
+/* Header style: red background, white text, white dividers */
 .gy th {
     font-size: 1em;
     border: 2px solid #ffffff;
@@ -1803,7 +1810,7 @@ hr {
     font-weight: 500;
 }
 
-/* 数据单元格：纯白分割线 */
+/* Data cells: pure white dividers */
 .gy td {
     font-size: 1em;
     border: 2px solid #ffffff;
@@ -1814,23 +1821,23 @@ hr {
     color: #333333;
 }
 
-/* 奇数 rows背景：极浅灰色 */
+/* Odd row background: very light gray */
 .gy tr:nth-child(odd) {
     background: #f8f9fa;
 }
 
-/* 偶数 rows背景：浅灰蓝色 */
+/* Even row background: light gray-blue */
 .gy tr:nth-child(even) {
     background: #e2e6ea;
 }
 
-/* 鼠标悬停时的 rows高亮 */
+/* Row hover highlight */
 .gy tr:hover td {
     background: #d4d9df;
     transition: background 0.3s ease;
 }
 
-/* 表格响应式 */
+/* Table responsive */
 .table-responsive {
     overflow-x: auto;
     margin: 15px 0;
@@ -1840,12 +1847,12 @@ hr {
     margin-bottom: 0;
 }
 
-/* ========== Image Selector样式 ========== */
+/* ========== Image Selector styles ========== */
 .image-selector-container {
     margin: 20px 0;
 }
 
-/* 分组卡片 */
+/* Group card */
 .image-group-card {
     background: #fff;
     border: 1px solid #e0e0e0;
@@ -1898,7 +1905,7 @@ hr {
     display: none;
 }
 
-/* 缩略图列表 */
+/* Thumbnail list */
 .image-tabs-wrapper {
     margin-bottom: 15px;
     border-bottom: 2px solid #e0e0e0;
@@ -1983,7 +1990,7 @@ hr {
     border-radius: 4px;
 }
 
-/* 图片容器 - 支持双击放大 */
+/* Image container - supports double-click zoom */
 .image-container {
     display: block;
     text-align: center;
@@ -2019,7 +2026,7 @@ hr {
     cursor: zoom-out;
 }
 
-/* 左右布局样式 */
+/* Left-right layout styles */
 .image-side-by-side {
     display: flex;
     background: #fafafa;
@@ -2088,7 +2095,7 @@ hr {
     font-weight: 600;
 }
 
-/* 响应式 - 小屏幕上下布局 */
+/* Responsive - small screen stacked layout */
 @media (max-width: 768px) {
     .image-side-by-side {
         flex-direction: column;
@@ -2099,7 +2106,7 @@ hr {
         max-height: 200px;
     }
 
-    /* 现代版图片选择器：窄屏改为上下堆叠，图片占满宽度，选项换行排在下方 */
+    /* Modern image selector: narrow screen switches to stacked layout, images full width, options wrap below */
     .modern-img-body {
         flex-direction: column;
     }
@@ -2117,7 +2124,7 @@ hr {
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
-/* 全屏图片 */
+/* Fullscreen image */
 .fullscreen-div {
     z-index: 9999;
     position: fixed;
@@ -2138,7 +2145,7 @@ hr {
     cursor: pointer;
 }
 
-/* 返回顶部按钮 */
+/* Back-to-top button */
 #goTopBtn {
     position: fixed;
     text-align: center;
@@ -2165,7 +2172,7 @@ hr {
     fill: #ffffff;
 }
 
-/* 统计指标卡片 */
+/* Statistics metric cards */
 .stat-card {
     background: linear-gradient(135deg, #da1e33 0%, #b01828 100%);
     color: white;
@@ -2193,7 +2200,7 @@ hr {
     background: linear-gradient(135deg, #A7C942 0%, #8fa832 100%);
 }
 
-/* 表格搜索框 */
+/* Table search box */
 .table-search {
     margin-bottom: 10px;
 }
@@ -2210,7 +2217,7 @@ hr {
     box-shadow: 0 0 0 0.2rem rgba(3, 110, 184, 0.25);
 }
 
-/* 表格数值Filtered  */
+/* Table numeric filter */
 .table-filters {
     display: flex;
     flex-wrap: wrap;
@@ -2251,7 +2258,7 @@ hr {
     font-size: 12px;
 }
 
-/* 表格Filtered 按钮 */
+/* Table filter button */
 .table-filter-btn-container {
     display: inline-block;
     margin-bottom: 10px;
@@ -2281,7 +2288,7 @@ hr {
     margin-left: 5px;
 }
 
-/* Filtered 弹窗样式 */
+/* Filter modal styles */
 .filter-modal {
     display: none;
     position: fixed;
@@ -2466,7 +2473,7 @@ hr {
     background: linear-gradient(135deg, #b01828 0%, #8a1220 100%);
 }
 
-/* 列排序指示器 */
+/* Column sort indicator */
 th {
     position: relative;
 }
@@ -2492,9 +2499,9 @@ th.sorted-desc .sort-indicator::before {
     color: #da1e33;
 }
 
-/* ========== 笔记本/窄屏适配：固定列表格改横向滚动，避免数据挤爆格子 ========== */
+/* ========== Notebook/narrow screen: fixed tables switch to horizontal scroll ========== */
 @media (max-width: 1400px) {
-    /* 启用横向滑动，惯性滚动，底部留白容纳滚动条 */
+    /* Enable horizontal scroll, inertia scrolling, bottom space for scrollbar */
     .table-responsive {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
@@ -2504,9 +2511,9 @@ th.sorted-desc .sort-indicator::before {
 
 }
 
-/* 手机/平板竖屏适配 */
+/* Phone/tablet portrait adaptation */
 @media (max-width: 768px) {
-    /* 横向滑动容器：启用 iOS 惯性滚动，给出底部间距容纳滚动条 */
+    /* Horizontal scroll container: enable iOS inertia scroll, bottom space for scrollbar */
     .table-responsive {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
@@ -2514,7 +2521,7 @@ th.sorted-desc .sort-indicator::before {
         padding-bottom: 4px;
     }
 
-    /* 表格整体缩小字号与内边距；保持单元格不折行，超出时横向滚动 */
+    /* Reduce table font size and padding; keep cells no-wrap, scroll horizontally on overflow */
     .gy {
         margin: 8px auto;
     }
@@ -2527,7 +2534,7 @@ th.sorted-desc .sort-indicator::before {
         padding: 6px 8px;
     }
 
-    /* 工具栏：取消桌面端的负 margin 错位，改为纵向堆叠撑满宽度 */
+    /* Toolbar: remove desktop negative margin offset, switch to vertical stacked full width */
     .modern-table-toolbar {
         flex-direction: column;
         align-items: stretch;
@@ -2546,7 +2553,7 @@ th.sorted-desc .sort-indicator::before {
         justify-content: center;
     }
 
-    /* 分页控件：纵向居中堆叠，加大点击热区 */
+    /* Pagination controls: vertically centered stacked, enlarge click area */
     .table-pagination {
         flex-direction: column;
         align-items: stretch;
@@ -2577,7 +2584,7 @@ th.sorted-desc .sort-indicator::before {
         text-align: center;
     }
 
-    /* 表格标题/下载链接缩小字号 */
+    /* Table title/download link smaller font */
     .name_table {
         margin: 6px 0 2px 0;
     }
@@ -2590,7 +2597,7 @@ th.sorted-desc .sort-indicator::before {
     }
 }
 
-/* 表格分页样式 —— 新版精简风格 */
+/* Table pagination styles —— new minimalist style */
 .table-pagination {
     display: flex;
     justify-content: space-between;
@@ -2612,7 +2619,7 @@ th.sorted-desc .sort-indicator::before {
     gap: 6px;
 }
 
-/* Prev / Next 文本按钮 */
+/* Prev / Next text buttons */
 .page-nav {
     font-size: 13px;
     color: #555;
@@ -2629,7 +2636,7 @@ th.sorted-desc .sort-indicator::before {
     pointer-events: none;
 }
 
-/* < > 箭头 */
+/* < > arrows */
 .page-arrow {
     font-size: 14px;
     color: #555;
@@ -2647,14 +2654,14 @@ th.sorted-desc .sort-indicator::before {
     pointer-events: none;
 }
 
-/* 页码数字容器 */
+/* Page number container */
 .page-nums {
     display: flex;
     align-items: center;
     gap: 4px;
 }
 
-/* 单个页码 */
+/* Single page number */
 .page-num {
     display: inline-flex;
     justify-content: center;
@@ -2673,7 +2680,7 @@ th.sorted-desc .sort-indicator::before {
     background: #e8e8e8;
 }
 
-/* 当前激活页码：浅灰蓝方块 + 红色数字 */
+/* Active page: light gray-blue box + red number */
 .page-num.active {
     background: #e3edf5;
     color: #da1e33;
@@ -2681,7 +2688,7 @@ th.sorted-desc .sort-indicator::before {
     cursor: default;
 }
 
-/* 现代版表格工具栏容器 */
+/* Modern table toolbar container */
 .modern-table-toolbar {
     display: flex;
     justify-content: flex-end;
@@ -2691,7 +2698,7 @@ th.sorted-desc .sort-indicator::before {
     margin-top: -40px;
 }
 
-/* 现代版搜索框 */
+/* Modern search box */
 .modern-search {
     position: relative;
     display: inline-flex;
@@ -2720,7 +2727,7 @@ th.sorted-desc .sort-indicator::before {
     box-shadow: 0 0 0 2px rgba(218, 30, 51, 0.15);
 }
 
-/* 现代版Filtered 按钮 */
+/* Modern filter button */
 .modern-filter-btn {
     display: inline-flex;
     align-items: center;
@@ -2753,7 +2760,7 @@ th.sorted-desc .sort-indicator::before {
     display: none;
 }
 
-/* 表格标题及下载链接样式 */
+/* Table title and download link styles */
 .name_table {
     margin: 10px 0 2px 0;
     text-align: left;
@@ -2794,7 +2801,7 @@ th.sorted-desc .sort-indicator::before {
     height: 20px;
 }
 
-/* 统计网格 */
+/* Statistics grid */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -2802,22 +2809,164 @@ th.sorted-desc .sort-indicator::before {
     margin: 20px 0;
 }
 
-/* 打印样式 */
+/* Print styles */
+/* ========== 打印 / 导出 PDF：显示修复（不改变展示内容量） ========== */
+@page {
+    size: A4 portrait;
+    /* 上下边距 10mm 低于 Chrome 页眉页脚渲染阈值，可去掉文件源 URL / 日期 / 页码；@page 边距每页生效 */
+    margin: 10mm 8mm;
+}
+
 @media print {
+    /* 保留背景色；表头同时改用深字浅底，避免白字消失 */
+    html, body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    body {
+        background: #fff !important;
+        padding: 0 !important;
+    }
+
+    /* 屏幕专用控件不打印（分页控件、选项卡标签保持原有显示） */
     .toc-sidebar,
-    #goTopBtn {
+    .fixed-top-nav,
+    #goTopBtn,
+    .modern-table-toolbar,
+    .filter-modal,
+    .sort-indicator,
+    .download-icon,
+    .image-tabs-wrapper,
+    .image-list-sidebar,
+    .group-toggle,
+    .button_prev,
+    .button_next {
         display: none !important;
     }
 
-    .main-content {
+    /* 取消正文左右留白 */
+    .main-content,
+    .report-container {
         margin: 0 !important;
-        padding: 20px !important;
+        padding: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+        min-height: 0 !important;
     }
 
-    .image-viewer img {
-        max-width: 100% !important;
+    /* 解除滚动 / 固定高度容器的裁剪，避免数据框右侧列被切掉 */
+    .table-responsive,
+    .modern-img-group,
+    .modern-img-view,
+    .modern-img-list,
+    .tab-content,
+    .image-viewer,
+    .image-viewer-large,
+    .image-container,
+    .image-group-card,
+    .image-group-content,
+    .image-selector-container,
+    .report-section,
+    .report-section-wrap,
+    .stats-grid {
+        overflow: visible !important;
         max-height: none !important;
-        page-break-inside: avoid;
+        box-shadow: none !important;
+    }
+
+    /* ---------- 数据表：不裁列、表头跨页重复 ---------- */
+    .table-responsive {
+        width: 100% !important;
+        margin: 6px 0 10px !important;
+    }
+    table {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+    }
+    table.gy,
+    table.table,
+    table.data-table {
+        font-size: 8pt !important;
+        line-height: 1.3 !important;
+        break-inside: auto !important;
+    }
+    table th,
+    table td,
+    .gy th,
+    .gy td,
+    .data-table th,
+    .data-table td {
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        padding: 2px 3px !important;
+        border: 1px solid #9aa3ad !important;
+        vertical-align: middle !important;
+    }
+    .gy.fixed-first-col {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+    }
+    .gy.fixed-first-col th:first-child,
+    .gy.fixed-first-col td:first-child {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+
+    thead,
+    table thead {
+        display: table-header-group !important;
+        background: #eef1f4 !important;
+        color: #1f2933 !important;
+    }
+    tfoot {
+        display: table-footer-group !important;
+    }
+    table thead th,
+    .gy th {
+        background: #eef1f4 !important;
+        color: #1f2933 !important;
+        font-weight: 700 !important;
+        text-align: center !important;
+        border: 1px solid #7d8791 !important;
+    }
+    table tbody tr,
+    table thead tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    /* 图片维持原有展示方式，仅保证不被页面边界裁掉 */
+    img,
+    svg {
+        max-width: 100% !important;
+    }
+    .image-container.fullscreen-div {
+        position: static !important;
+        background: transparent !important;
+        display: block !important;
+    }
+
+    h1, h2, h3, h4,
+    .section-title-modern,
+    .subtitle-red,
+    .subtitle-black {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+    }
+    a {
+        color: #1f2933 !important;
+        text-decoration: none !important;
     }
 }
 
@@ -2834,7 +2983,7 @@ th.sorted-desc .sort-indicator::before {
     
     def _get_base_css(self):
         
-        return '''/* Base CSS - 基础样式 */
+        return '''/* Base CSS - base styles */
 
 a, img {
     border-style: none;
@@ -2925,7 +3074,7 @@ table {
         
     def _get_gallery_css(self):
         
-        return '''/* Gallery CSS - Image Gallery样式 */
+        return '''/* Gallery CSS - Image Gallery styles */
 
 .button_prev {
     display: block;
@@ -3003,7 +3152,7 @@ table {
         
         return '''// JavaScript Document
 $(function(){
-    // 菜单交互
+    // Menu interaction
     $('.main_menu li:eq(1)').on('mouseenter', function(){
         $('#menu_list').show();                                         
     });
@@ -3014,7 +3163,7 @@ $(function(){
         $('#menu_list').hide();                                         
     });
 
-    // 折叠菜单
+    // Collapsible menu
     $('.close').on('click',function(){
         $('.main_menu').fadeOut();
         $(this).removeClass("close").addClass("open");
@@ -3025,7 +3174,7 @@ $(function(){
     })
 });
 
-// 切换图片分组（折叠面板）
+// Switch image group (collapse panel)
 function toggleImageGroup(groupId) {
     var content = document.getElementById('group_' + groupId);
     var toggle = document.getElementById('toggle_' + groupId);
@@ -3039,18 +3188,18 @@ function toggleImageGroup(groupId) {
     }
 }
 
-// 切换图片（保持滚动位置）
+// Switch image (maintain scroll position)
 function switchImage(element, category, index) {
-    // 移除所有active类
+    // Remove all active classes
     var tabList = element.parentElement.querySelectorAll('.image-tab-item');
     tabList.forEach(function(item) {
         item.classList.remove('active');
     });
     
-    // 添加active类到当前元素
+    // Add active class to current element
     element.classList.add('active');
     
-    // 隐藏所有tab-pane
+    // Hide all tab-panes
     var contentContainer = document.getElementById(category + 'Content');
     if (contentContainer) {
         var panes = contentContainer.querySelectorAll('.tab-pane');
@@ -3058,52 +3207,52 @@ function switchImage(element, category, index) {
             pane.classList.remove('show', 'active');
         });
         
-        // 显示当前选中的tab-pane
+        // Show currently selected tab-pane
         var targetPane = document.getElementById(category + '-' + index);
         if (targetPane) {
             targetPane.classList.add('show', 'active');
         }
     }
     
-    // 阻止事件冒泡
+    // Stop event bubbling
     if (event) {
         event.preventDefault();
         event.stopPropagation();
     }
 }
 
-// 左右布局切换图片
+// Left-right layout switch image
 function switchImageSideBySide(element, category, index) {
-    // 移除所有active类
+    // Remove all active classes
     var listItems = element.parentElement.querySelectorAll('.modern-img-btn');
     listItems.forEach(function(item) {
         item.classList.remove('active');
     });
 
-    // 添加active类到当前元素
+    // Add active class to current element
     element.classList.add('active');
 
-    // 隐藏所有tab-pane
+    // Hide all tab-panes
     var viewer = element.closest('.modern-img-body').querySelector('.modern-img-view');
     var panes = viewer.querySelectorAll('.tab-pane');
     panes.forEach(function(pane) {
         pane.classList.remove('show', 'active');
     });
 
-    // 显示当前选中的tab-pane
+    // Show currently selected tab-pane
     var targetPane = document.getElementById(category + '-' + index);
     if (targetPane) {
         targetPane.classList.add('show', 'active');
     }
 
-    // 阻止事件冒泡
+    // Stop event bubbling
     if (event) {
         event.preventDefault();
         event.stopPropagation();
     }
 }
 
-// 全屏图片切换（双击放大/Cancel放大）
+// Fullscreen image switch (double-click zoom / cancel zoom)
 function toggleFullscreen(container) {
     if (container.classList.contains('fullscreen-div')) {
         container.classList.remove('fullscreen-div');
@@ -3112,19 +3261,19 @@ function toggleFullscreen(container) {
     }
 }
 
-// 点击已放大的图片关闭
+// Click enlarged image to close
 $(document).on('click', '.fullscreen-div', function(e) {
     if (e.target === this || e.target.tagName === 'IMG') {
         $(this).removeClass('fullscreen-div');
     }
 });
 
-// ========== 表格搜索和排序功能 ==========
+// ========== Table search and sort functions ==========
 
-// 表格分页函数
+// Table pagination function
 var MAX_ROWS_PER_PAGE = 10;
 
-// 按列搜索表格
+// Search table by column
 function searchTableByColumn(tableId) {
     var input = document.getElementById(tableId + '_search');
     var filter = input.value.toUpperCase();
@@ -3152,31 +3301,31 @@ function searchTableByColumn(tableId) {
         }
     }
     
-    // 保存过滤后的数据
+    // Save filtered data
     window.tableFilteredData[tableId] = filter ? filteredData : null;
     
-    // 重置到第一页
+    // Reset to first page
     window.tablePage[tableId] = 1;
     
-    // 更新分页信息
+    // Update pagination info
     updatePaginationDisplay(tableId);
     
-    // 如果有排序，重新排序
+    // Re-sort if sorting exists
     var sortCol = window.tableSortCol[tableId];
     if (sortCol !== undefined && sortCol >= 0) {
         sortTableByColumn(tableId, sortCol);
     }
 }
 
-// 按列排序表格
+// Sort table by column
 function sortTableByColumn(tableId, colIndex) {
-    // 获取所有数据（包括已过滤的数据）
+    // Get all data (including filtered data)
     var data = window.tableData[tableId];
     var filteredData = window.tableFilteredData[tableId];
     var allData = filteredData || data;
     if (!allData || allData.length === 0) return;
     
-    // 初始化排序状态
+    // Initialize sort state
     if (typeof window.tableSortCol[tableId] === 'undefined') {
         window.tableSortCol[tableId] = -1;
     }
@@ -3184,11 +3333,11 @@ function sortTableByColumn(tableId, colIndex) {
         window.tableSortDir[tableId] = 'asc';
     }
     
-    // 获取当前排序方向
+    // Get current sort direction
     var currentSortCol = window.tableSortCol[tableId];
     var currentSortDir = window.tableSortDir[tableId];
     
-    // 如果点击同一列，切换排序方向
+    // Toggle sort direction if clicking same column
     if (currentSortCol === colIndex) {
         window.tableSortDir[tableId] = currentSortDir === 'asc' ? 'desc' : 'asc';
     } else {
@@ -3198,10 +3347,10 @@ function sortTableByColumn(tableId, colIndex) {
     
     var sortDir = window.tableSortDir[tableId];
     
-    // 更新表头排序指示器
+    // Update header sort indicator
     updateSortIndicators(tableId, colIndex, sortDir);
     
-    // 将HTML字符串数组转换为对象数组，便于排序
+    // Convert HTML string array to object array for sorting
     var rows = [];
     for (var i = 0; i < allData.length; i++) {
         var tempDiv = document.createElement('div');
@@ -3220,12 +3369,12 @@ function sortTableByColumn(tableId, colIndex) {
     
     if (rows.length === 0) return;
     
-    // 排序
+    // Sort
     rows.sort(function(a, b) {
         var aVal = a.colValue;
         var bVal = b.colValue;
         
-        // 尝试数值排序
+        // Try numeric sort
         var aNum = parseFloat(aVal);
         var bNum = parseFloat(bVal);
         
@@ -3233,7 +3382,7 @@ function sortTableByColumn(tableId, colIndex) {
             return sortDir === 'asc' ? aNum - bNum : bNum - aNum;
         }
         
-        // 字符串排序
+        // String sort
         aVal = aVal.toLowerCase();
         bVal = bVal.toLowerCase();
         
@@ -3244,23 +3393,23 @@ function sortTableByColumn(tableId, colIndex) {
         }
     });
     
-    // 保存排序后的完整数据
+    // Save sorted complete data
     var sortedData = rows.map(function(row) {
         return row.html;
     });
     
-    // 更新数据存储
+    // Update data store
     if (filteredData) {
         window.tableFilteredData[tableId] = sortedData;
     } else {
         window.tableData[tableId] = sortedData;
     }
     
-    // 显示第一页（排序后）
+    // Show first page (after sorting)
     goToPage(tableId, 1);
 }
 
-// 更新排序指示器
+// Update sort indicator
 function updateSortIndicators(tableId, colIndex, sortDir) {
     var table = document.getElementById(tableId);
     if (!table) return;
@@ -3274,7 +3423,7 @@ function updateSortIndicators(tableId, colIndex, sortDir) {
     });
 }
 
-// 更新分页显示
+// Update pagination display
 function updatePaginationDisplay(tableId) {
     var tbody = document.getElementById(tableId + '_body');
     if (!tbody) return;
@@ -3301,7 +3450,7 @@ function updatePaginationDisplay(tableId) {
     var pagination = document.getElementById(tableId + '_pagination');
     if (!pagination) return;
 
-    // 更新左侧信息
+    // Update left info
     var infoSpan = pagination.querySelector('.pagination-info');
     if (infoSpan) {
         if (filteredData) {
@@ -3311,7 +3460,7 @@ function updatePaginationDisplay(tableId) {
         }
     }
 
-    // 更新页码和按钮状态
+    // Update page number and button status
     if (typeof renderPageNumbers === 'function') {
         renderPageNumbers(tableId, totalPages, current);
     }
@@ -3334,10 +3483,10 @@ function renderPageNumbers(tableId, totalPages, current) {
         return;
     }
 
-    // 计算显示的页码范围（最多5个）
+    // Calculate displayed page number range (max 5)
     var start = Math.max(1, current - 2);
     var end = Math.min(totalPages, current + 2);
-    // 调整使始终显示5个（如果总数足够）
+    // Adjust to always show 5 (if enough total)
     if (end - start < 4) {
         if (start === 1) {
             end = Math.min(totalPages, start + 4);
@@ -3365,7 +3514,7 @@ function goToPage(tableId, pageNum) {
     var maxRows = (meta ? meta.maxRows : null) || window.tableMaxRows[tableId] || 10;
     var totalPages = Math.ceil(displayData.length / maxRows) || 1;
 
-    // 如果当前页超出范围，调整到最后一页
+    // If current page out of range, adjust to last page
     if (pageNum > totalPages) {
         pageNum = totalPages;
     }
@@ -3379,18 +3528,18 @@ function goToPage(tableId, pageNum) {
     var start = (pageNum - 1) * maxRows;
     var end = Math.min(start + maxRows, displayData.length);
 
-    // 显示当前页的数据
+    // Show current page data
     tbody.innerHTML = displayData.slice(start, end).join('');
 
-    // 更新页码
+    // Update page number
     window.tablePage[tableId] = pageNum;
 
-    // 渲染页码按钮
+    // Render page number buttons
     if (typeof renderPageNumbers === 'function') {
         renderPageNumbers(tableId, totalPages, pageNum);
     }
 
-    // 更新 Prev/Next 和箭头的禁用状态
+    // Update Prev/Next and arrows disabled state
     var pagination = document.getElementById(tableId + '_pagination');
     if (pagination) {
         var prevNav = pagination.querySelector('.prev-nav');
@@ -3403,7 +3552,7 @@ function goToPage(tableId, pageNum) {
         if (nextNav) nextNav.classList.toggle('disabled', pageNum >= totalPages);
     }
 
-    // 更新左侧信息
+    // Update left info
     var infoSpan = pagination ? pagination.querySelector('.pagination-info') : null;
     if (infoSpan) {
         var totalRows = filteredData ? filteredData.length : (data ? data.length : 0);
@@ -3416,7 +3565,7 @@ function goToPage(tableId, pageNum) {
         }
     }
 
-    // 保持滚动位置
+    // Maintain scroll position
     if (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -3440,19 +3589,19 @@ function nextPage(tableId) {
     if (current < totalPages) goToPage(tableId, current + 1);
 }
 
-// 工具提示初始化
+// Tooltip initialization
 $(function () {
     $('[data-toggle="tooltip"]').tooltip();
 });
 
-// ========== Multi-condition Filter功能 ==========
+// ========== Multi-condition Filter function ==========
 
-// 打开Filtered 弹窗
+// Open filter modal
 function openFilterModal(tableId) {
     var modal = document.getElementById(tableId + '_filter_modal');
     if (modal) {
         modal.style.display = 'block';
-        // 如果没有 entries件，添加一个空 entries件
+        // If no condition, add an empty condition
         var conditionsContainer = document.getElementById(tableId + '_filter_conditions');
         if (conditionsContainer && conditionsContainer.children.length === 0) {
             addFilterCondition(tableId);
@@ -3460,7 +3609,7 @@ function openFilterModal(tableId) {
     }
 }
 
-// 关闭Filtered 弹窗
+// Close filter modal
 function closeFilterModal(tableId) {
     var modal = document.getElementById(tableId + '_filter_modal');
     if (modal) {
@@ -3473,7 +3622,7 @@ function addFilterCondition(tableId) {
     var conditionsContainer = document.getElementById(tableId + '_filter_conditions');
     var templateSelect = document.getElementById(tableId + '_field_template');
 
-    // 最多添加6个 entries件
+    // Max 6 conditions can be added
     if (conditionsContainer.children.length >= 6) {
         alert('Maximum of 6 filter conditions allowed.');
         return;
@@ -3502,11 +3651,11 @@ function addFilterCondition(tableId) {
 
     conditionsContainer.insertAdjacentHTML('beforeend', conditionHtml);
 
-    // 更新第一个字段的运算符选项
+    // Update first field operator options
     updateOperatorOptions(tableId, conditionId);
 }
 
-// 移除Filtered  entries件
+// Remove filter condition
 function removeFilterCondition(tableId, conditionId) {
     var condition = document.getElementById(tableId + '_condition_' + conditionId);
     if (condition) {
@@ -3514,7 +3663,7 @@ function removeFilterCondition(tableId, conditionId) {
     }
 }
 
-// 根据字段类型更新运算符选项
+// Update operator options by field type
 function updateOperatorOptions(tableId, conditionId) {
     var condition = document.getElementById(tableId + '_condition_' + conditionId);
     if (!condition) return;
@@ -3528,11 +3677,11 @@ function updateOperatorOptions(tableId, conditionId) {
     var selectedOption = fieldSelect.options[fieldSelect.selectedIndex];
     var fieldType = selectedOption ? selectedOption.getAttribute('data-type') : 'text';
 
-    // 清空运算符
+    // Clear operators
     operatorSelect.innerHTML = '';
 
     if (fieldType === 'numeric') {
-        // 数值类型：支持 >、>=、<、<=、=、|x|>
+        // Numeric type: supports >, >=, <, <=, =, |x|>
         operatorSelect.innerHTML = `
             <option value=">">></option>
             <option value=">=">>=</option>
@@ -3544,63 +3693,63 @@ function updateOperatorOptions(tableId, conditionId) {
         valueInput.type = 'text';
         valueInput.placeholder = 'Value';
     } else {
-        // 文本类型：只支持 =
+        // Text type, only supports =
         operatorSelect.innerHTML = `<option value="=">=</option>`;
         valueInput.type = 'text';
         valueInput.placeholder = 'Text';
     }
 }
 
-// 清除所有Filtered  entries件
+// Clear all filter conditions
 function clearAllFilters(tableId) {
     var conditionsContainer = document.getElementById(tableId + '_filter_conditions');
     if (conditionsContainer) {
         conditionsContainer.innerHTML = '';
     }
 
-    // 清除搜索框
+    // Clear search box
     var searchInput = document.getElementById(tableId + '_search');
     if (searchInput) {
         searchInput.value = '';
     }
 
-    // 重置Filtered 计数
+    // Reset filter count
     var filterCount = document.getElementById(tableId + '_filter_count');
     if (filterCount) {
         filterCount.style.display = 'none';
         filterCount.textContent = '0';
     }
 
-    // 重置Filtered 结果计数
+    // Reset filter result count
     var resultCount = document.getElementById(tableId + '_filter_result_count');
     if (resultCount) {
         resultCount.textContent = '';
     }
 
-    // 重置数据为原始数据
+    // Reset data to original data
     window.tableFilteredData[tableId] = null;
     window.tableSearchTerm[tableId] = '';
     window.activeFilters[tableId] = [];
 
-    // 重置到第一页
+    // Reset to first page
     window.tablePage[tableId] = 1;
 
-    // 更新显示
+    // Update display
     updatePaginationDisplay(tableId);
     goToPage(tableId, 1);
 }
 
-// 应用Filtered 
+// Apply filter 
 function applyFilters(tableId) {
     var conditionsContainer = document.getElementById(tableId + '_filter_conditions');
     var logicRadios = document.querySelector('input[name="' + tableId + '_logic"]:checked');
     var logic = logicRadios ? logicRadios.value : 'AND';
 
-    // 获取搜索关键词
+    // Get search keyword
     var searchInput = document.getElementById(tableId + '_search');
     var searchTerm = searchInput ? searchInput.value.trim().toUpperCase() : '';
 
-    // 收集Filtered  entries件
+    // Collect filter conditions
     var conditions = [];
     if (conditionsContainer) {
         var conditionDivs = conditionsContainer.querySelectorAll('.filter-condition');
@@ -3627,14 +3776,14 @@ function applyFilters(tableId) {
         });
     }
 
-    // 保存活跃Filtered  entries件
+    // Save active filter conditions
     window.activeFilters[tableId] = conditions;
 
-    // 获取原始数据
+    // Get original data
     var data = window.tableData[tableId];
     var allRowsData = data || [];
 
-    // Filtered 结果
+    // Filter result
     var filteredData = [];
 
     for (var i = 0; i < allRowsData.length; i++) {
@@ -3647,7 +3796,7 @@ function applyFilters(tableId) {
 
         var tdList = tr.getElementsByTagName('td');
 
-        // 检查搜索关键词
+        // Check search keyword
         var searchMatch = true;
         if (searchTerm !== '') {
             searchMatch = false;
@@ -3657,33 +3806,33 @@ function applyFilters(tableId) {
             }
         }
 
-        // 检查Filtered  entries件
+        // Check filter conditions
         var filterMatch = true;
         if (conditions.length > 0) {
             if (logic === 'AND') {
-                // AND逻辑：所有 entries件都满足
+                // AND logic: all conditions must be met
                 filterMatch = conditions.every(function(cond) {
                     return checkCondition(tdList, cond);
                 });
             } else {
-                // OR逻辑：任一 entries件满足
+                // OR logic: any condition can be met
                 filterMatch = conditions.some(function(cond) {
                     return checkCondition(tdList, cond);
                 });
             }
         }
 
-        // 综合判断
+        // Combined judgment
         if (searchMatch && filterMatch) {
             filteredData.push(rowHtml);
         }
     }
 
-    // 保存Filtered 后的数据
+    // Save filtered data
     window.tableFilteredData[tableId] = filteredData;
     window.tableSearchTerm[tableId] = searchTerm;
 
-    // 更新Filtered 计数显示
+    // Update filter count display
     var filterCount = document.getElementById(tableId + '_filter_count');
     if (filterCount) {
         if (conditions.length > 0 || searchTerm !== '') {
@@ -3694,26 +3843,26 @@ function applyFilters(tableId) {
         }
     }
 
-    // 更新Filtered 结果计数
+    // Update filter result count
     var resultCount = document.getElementById(tableId + '_filter_result_count');
     if (resultCount) {
         resultCount.textContent = 'Filter result: ' + filteredData.length + '  entries';
     }
 
-    // 关闭弹窗
+    // Close modal
     closeFilterModal(tableId);
 
-    // 重置到第一页
+    // Reset to first page
     window.tablePage[tableId] = 1;
 
-    // 更新分页信息
+    // Update pagination info
     updatePaginationDisplay(tableId);
 
-    // 显示第一页
+    // Show first page
     goToPage(tableId, 1);
 }
 
-// 检查单个 entries件是否满足
+// Check single condition match
 function checkCondition(tdList, condition) {
     var fieldIndex = condition.fieldIndex;
     var operator = condition.operator;
@@ -3723,12 +3872,12 @@ function checkCondition(tdList, condition) {
 
     var cellValue = tdList[fieldIndex].textContent.trim();
 
-    // 尝试解析为数值
+    // Try parse as number
     var numValue = parseFloat(cellValue);
     var numTarget = parseFloat(value);
 
     if (!isNaN(numValue) && !isNaN(numTarget)) {
-        // 数值比较
+        // Numeric comparison
         switch (operator) {
             case '>':
                 return numValue > numTarget;
@@ -3746,7 +3895,7 @@ function checkCondition(tdList, condition) {
                 return true;
         }
     } else {
-        // 文本比较（不区分大小写）
+        // Text comparison (case-insensitive)
         if (operator === '=') {
             return cellValue.toUpperCase() === value.toUpperCase();
         }
@@ -3754,7 +3903,7 @@ function checkCondition(tdList, condition) {
     }
 }
 
-// 点击弹窗外部关闭
+// Click outside modal to close
 window.onclick = function(event) {
     var modals = document.querySelectorAll('.filter-modal');
     modals.forEach(function(modal) {
@@ -3784,7 +3933,7 @@ function filterTableByColumn(tableId, colIndex) {
                 var cellValue = tdList[colIndex].textContent.trim();
                 var numValue = parseFloat(cellValue);
 
-                // 如果可以解析为数值，进 rows范围Filtered 
+                // If numeric, filter rows by range 
                 if (!isNaN(numValue)) {
                     var pass = true;
                     if (minVal !== null && numValue < minVal) {
@@ -3797,23 +3946,23 @@ function filterTableByColumn(tableId, colIndex) {
                         filteredData.push(rowHtml);
                     }
                 } else {
-                    // 非数值列保留所有 rows
+                    // Non-numeric columns keep all rows
                     filteredData.push(rowHtml);
                 }
             }
         }
     }
 
-    // 保存过滤后的数据
+    // Save filtered data
     window.tableFilteredData[tableId] = filteredData.length > 0 ? filteredData : data;
 
-    // 重置到第一页
+    // Reset to first page
     window.tablePage[tableId] = 1;
 
-    // 更新分页信息
+    // Update pagination info
     updatePaginationDisplay(tableId);
 
-    // 显示第一页
+    // Show first page
     goToPage(tableId, 1);
 }
 
@@ -3851,19 +4000,20 @@ function switchModernTab(element, targetId, groupPrefix) {
     var target = document.getElementById(targetId);
     if (target) { target.classList.add('active'); }
 }
+
 '''
 
     def _get_scrolltop_js(self):
         
         return '''
-// 返回顶部功能
+// Back-to-top function
 function goTop() {
     $('html, body').animate({
         scrollTop: 0
     }, 300);
 }
 
-// 滚动显示/隐藏返回顶部按钮
+// Show/hide back-to-top button on scroll
 $(window).scroll(function() {
     if ($(this).scrollTop() > 300) {
         $('#goTopBtn').fadeIn();
@@ -3872,7 +4022,7 @@ $(window).scroll(function() {
     }
 });
 
-// 平滑滚动到锚点
+// Smooth scroll to anchor
 $(document).on('click', 'a[href^="#"]', function(event) {
     event.preventDefault();
     var target = $(this.getAttribute('href'));
@@ -3974,10 +4124,6 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                         <span class="report-meta-label">Report Type</span>
                         <span class="report-meta-value">{self.project_name}</span>
                     </div>
-                    <div class="report-meta-row">
-                        <span class="report-meta-label">Report Date</span>
-                        <span class="report-meta-value">{self.report_date}</span>
-                    </div>
                 </div>
             </div>
             </header>
@@ -4027,8 +4173,8 @@ $(document).on('click', 'a[href^="#"]', function(event) {
     
     <script>
     $(function () {
-        // 已禁用 Fancybox 图片查看器，改用双击放大功能
-        // 如需重新启用 Fancybox，请恢复以下代码并确保图片使用 data-fancybox 属性
+        // Fancybox image viewer disabled, replaced by double-click zoom
+        // To re-enable Fancybox, restore the code below and ensure images use data-fancybox attribute
         /*
         $("a[data-fancybox]").fancybox({
             'titlePosition': 'over',
@@ -4140,7 +4286,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         <h4 class="subtitle-red">1.3 Data Analysis</h4>
         <p class="para-no-indent">
-            本报告使用MAGeCKFlute进行CRISPR library screening数据的分析。MAGeCKFlute是一个综合性的CRISPR screening data analysis工具，整合了MAGeCK和MAGeCKFlute的功能，能够进行sgRNA-level quality control、gene-level的positive/negative screening，以及下游enrichment analysis。
+            In this report, CRISPR library screening data were analyzed using MAGeCKFlute, a comprehensive computational pipeline for CRISPR screen data analysis. MAGeCKFlute integrates the core functionalities of both MAGeCK and MAGeCKFlute, enabling systematic data processing and interpretation. Specifically, it supports sgRNA‑level quality control, gene‑level positive and negative selection scoring, as well as downstream functional enrichment analysis to facilitate biological interpretation of screening results.
         </p>
 
         <div class="sub-content-block">
@@ -4239,17 +4385,17 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         html = '''
         <p class="para-no-indent">
-            使用"Pearson correlation coefficient"对样本间相关性进行数值quantification，代表biological replicates之间的一致性。
+            The Pearson correlation coefficient was used to quantitatively assess the reproducibility among biological replicates.
         </p>
         <p class="para-no-indent">
-            样本相关性衡量的是，在不同biological replicates中，每个sgRNA的read count或其经过normalization/计算后的变化值（如log-fold change）是否相似，根据颜色深浅反映correlation的强弱。
+           This metric evaluates the consistency of sgRNA read counts, or their normalized and derived values (e.g., log‑fold change), across independent replicate samples. The strength of correlation is represented by a color gradient, where darker shades indicate higher correlation.
         </p>
 
         <h4>Correlation Criteria</h4>
         <ul class="overview-list">
 <li><strong>Strong:</strong> correlation coefficient > 0.8</li>
             <li><strong>Weak:</strong> correlation coefficient < 0.6</li>
-            <li><strong>QC:</strong> 对于repeat实验，intra-group correlation低于0.8的组别视为不合格，应当考虑剔除。</li>
+            <li><strong>Quality Control (QC):</strong> Any experimental group with an intra‑group correlation coefficient lower than 0.8 was deemed to have failed quality control and was therefore excluded from subsequent analyses.</li>
         </ul>
 
         <hr style="margin: 25px 0; border: none; border-top: 1px solid #eee;">
@@ -4270,7 +4416,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             html += '<h3>Correlation Heatmap</h3>'
             html += '''
             <p class="para-no-indent">
-                展示各样本间的correlation heatmap，颜色越深代表样本间的correlation越高。
+                Correlation heatmap of all samples. Darker colors indicate higher correlation between samples.
             </p>
             '''
             html += self.generate_image_selector(corr_imgs, "corr_heatmap", "Correlation Heatmap")
@@ -4296,17 +4442,17 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
         tabs_data = []
         if mapped_imgs:
-            tabs_data.append(("Mapped sgRNA Statistics", mapped_imgs, "展示sgRNA library的alignment情况，包括成功mapped到reference的sgRNA数量（Mapped sgRNA）、未能mapped上的sgRNA数量（Missed sgRNA）以及sgRNA coverage的Gini coefficient分布。"))
+            tabs_data.append(("Mapped sgRNA Statistics", mapped_imgs, "Displays the alignment performance of the sgRNA library, including the number of sgRNAs successfully mapped to the reference (Mapped sgRNAs), the number of sgRNAs that failed to map (Missed sgRNAs), and the distribution of sgRNA coverage as measured by the Gini coefficient."))
         if missed_imgs:
-            tabs_data.append(("Missed sgRNA Statistics", missed_imgs, "展示未能mapped到reference的sgRNA在各样本中的分布情况。Missed sgRNA通常来自sequencing error或library变异，过高的Missed比例可能影响screening结果的reliability。"))
+            tabs_data.append(("Missed sgRNA Statistics", missed_imgs, "Displays the distribution of sgRNAs that failed to map to the reference across individual samples. Missed sgRNAs typically arise from sequencing errors or library variations. A high proportion of missed sgRNAs may compromise the reliability of the screening results."))
         if gini_imgs:
-            tabs_data.append(("Gini Coefficient Distribution", gini_imgs, "Gini coefficient用于衡量sgRNA library coverage的uniformity。Gini coefficient越低，表示sgRNA的distribution越uniform；Gini coefficient越高，表示部分sgRNA的reads数偏高，library覆盖不均匀。理想情况下Gini coefficient应低于0.2。"))
+            tabs_data.append(("Gini Coefficient Distribution", gini_imgs, "The Gini coefficient was used to assess the uniformity of sgRNA library coverage. A lower Gini coefficient indicates a more even distribution of sgRNA read counts, whereas a higher value suggests that a subset of sgRNAs is disproportionately represented, reflecting uneven library coverage. Ideally, the Gini coefficient should be below 0.2."))
         if density_imgs:
-            tabs_data.append(("Density Distribution Plot", density_imgs, "用于直观展示各个组别中sgRNA的分布情况，评估treatment和control组的sgRNA分布差异，判断screening pressure对sgRNA分布产生的影响。"))
+            tabs_data.append(("Density Distribution Plot", density_imgs, "Visualizes the sgRNA distribution across different experimental groups. By comparing the read count profiles between treatment and control samples, it enables assessment of screening pressure‑induced changes in sgRNA representation."))
 
         if tabs_data:
             html += '<h3>sgRNA Alignment Statistics</h3>'
-            html += '<p class="para-no-indent">展示sgRNA library的alignment情况，包括成功mapped到reference的sgRNA数量（Mapped sgRNA）、未能mapped上的sgRNA数量（Missed sgRNA）以及sgRNA coverage的Gini coefficient分布。</p>'
+            html += '<p class="para-no-indent">This section summarizes the alignment performance of the sgRNA library, including the number of sgRNAs successfully mapped to the reference (Mapped sgRNAs), the number of sgRNAs that failed to map (Missed sgRNAs), and the distribution of sgRNA coverage as measured by the Gini coefficient.</p>'
 
             html += '<div class="modern-img-group" style="margin-top:20px;">'
 
@@ -4421,11 +4567,11 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
                 neg_tabs_data = []
                 if rankview_neg_imgs:
-                    neg_tabs_data.append(("sgRNA Rank Plot", rankview_neg_imgs, "RankView：展示negative selection Top基因的RRA score排名，highlight显示排名靠前的基因。"))
+                    neg_tabs_data.append(("sgRNA Rank Plot", rankview_neg_imgs, "RankView: RRA scores of the top-ranked genes from the negative selection analysis, with highly ranked genes highlighted."))
                 if scatterview_neg_imgs:
-                    neg_tabs_data.append(("sgRNA Scatter Plot", scatterview_neg_imgs, "ScatterView：展示negative selection Top基因的各sgRNA在treatment与control组中的log2FC分布scatter plot。"))
+                    neg_tabs_data.append(("sgRNA Scatter Plot", scatterview_neg_imgs, "ScatterView: Distribution of log2 fold change values for each sgRNA of the top-ranked genes from the negative selection analysis across the treatment and control groups."))
                 if sgrnaview_neg_imgs:
-                    neg_tabs_data.append(("sgRNA Enrichment Details", sgrnaview_neg_imgs, "sgRNAView：详细展示negative selection Top基因的每条sgRNA的log2FC变化，正值用红色表示，负值用蓝色表示。"))
+                    neg_tabs_data.append(("sgRNA Enrichment Details", sgrnaview_neg_imgs, "sgRNAView: Detailed log2 fold change values for each sgRNA of the top-ranked genes from the negative selection analysis. Positive values are shown in red and negative values in blue."))
 
                 if neg_tabs_data:
                     html += '<div class="modern-img-group" style="margin-top:20px;">'
@@ -4477,11 +4623,11 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
                 pos_tabs_data = []
                 if rankview_pos_imgs:
-                    pos_tabs_data.append(("sgRNA Rank Plot", rankview_pos_imgs, "RankView：展示positive selection Top基因的RRA score排名，highlight显示排名靠前的基因。"))
+                    pos_tabs_data.append(("sgRNA Rank Plot", rankview_pos_imgs, "RankView: RRA scores of the top-ranked genes from the positive selection analysis, with highly ranked genes highlighted."))
                 if scatterview_pos_imgs:
-                    pos_tabs_data.append(("sgRNA Scatter Plot", scatterview_pos_imgs, "ScatterView：展示positive selection Top基因的各sgRNA在treatment与control组中的log2FC分布scatter plot。"))
+                    pos_tabs_data.append(("sgRNA Scatter Plot", scatterview_pos_imgs, "ScatterView: Distribution of log2 fold change values for each sgRNA of the top-ranked genes from the positive selection analysis across the treatment and control groups."))
                 if sgrnaview_pos_imgs:
-                    pos_tabs_data.append(("sgRNA Enrichment Details", sgrnaview_pos_imgs, "sgRNAView：详细展示positive selection Top基因的每条sgRNA的log2FC变化，正值用红色表示，负值用蓝色表示。"))
+                    pos_tabs_data.append(("sgRNA Enrichment Details", sgrnaview_pos_imgs, "sgRNAView: Detailed log2 fold change values for each sgRNA of the top-ranked genes from the positive selection analysis. Positive values are shown in red and negative values in blue."))
 
                 if pos_tabs_data:
                     html += '<div class="modern-img-group" style="margin-top:20px;">'
@@ -4531,21 +4677,21 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         html += '''
         <p style="font-size: 12px; color: #666; margin-top: 10px;">
             <strong>Field Descriptions:</strong><br>
-            sgrna：sgRNA 的唯一标识符（ID 或序列名）；<br>
-            Gene：该 sgRNA 靶向的基因名称；<br>
-            control_count：对照组（Control）样本中该 sgRNA 的归一化 read counts，多样本以逗号分隔；<br>
-            treatment_count：处理组（Treatment）样本中该 sgRNA 的归一化 read counts，多样本以逗号分隔；<br>
-            control_mean：对照组所有样本中该 sgRNA read counts 的平均值；<br>
-            treat_mean：处理组所有样本中该 sgRNA read counts 的平均值；<br>
-                        LFC：处理组相对于对照组的 log2 倍数变化（Log Fold Change）。正值表示该 sgRNA 在处理组中富集，负值表示缺失；<br>
-            control_var：对照组中各个样本 read counts 的方差；<br>
-                        adj_var：调整后方差（Adjusted Variance），MAGeCK 根据负二项分布模型拟合后调整，用于后续统计学检验；<br>
-            score：MAGeCK 为该 sgRNA 计算的打分，由均值和方差计算而来，用于评估差异显著性；<br>
-            p.low：负向选择（Negative selection / Depletion）的 p 值，值越小说明该 sgRNA 在处理组中显著减少；<br>
-            p.high：正向选择（Positive selection / Enrichment）的 p 值，值越小说明该 sgRNA 在处理组中显著增加；<br>
-            p.twosided：双侧检验的 p 值，综合评估增加或减少的显著性；<br>
-            FDR：多重假设检验校正后的 p 值（False Discovery Rate），判断显著性的核心指标（通常 FDR < 0.05）；<br>
-            high_in_treatment：布尔值（True/False），指示该 sgRNA 在处理组中的平均丰度是否高于对照组。
+            sgrna: Unique identifier for the sgRNA (ID or sequence name).<br>
+            Gene: Name of the gene targeted by the sgRNA.<br>
+            control_count: Normalized read counts of the sgRNA in the control group samples. Multiple samples are separated by commas.<br>
+            treatment_count: Normalized read counts of the sgRNA in the treatment group samples. Multiple samples are separated by commas.<br>
+            control_mean: Mean read count of the sgRNA across all control samples.<br>
+            treat_mean: Mean read count of the sgRNA across all treatment samples.<br>
+            LFC: Log2 fold change of the sgRNA abundance in the treatment group relative to the control group. Positive values indicate enrichment, while negative values indicate depletion.<br>
+            control_var: Variance of read counts across control samples.<br>
+            adj_var: Adjusted variance, estimated by MAGeCK based on the negative binomial distribution model, used for subsequent statistical testing.<br>
+            score: Score calculated by MAGeCK from the mean and variance, used to assess the significance of the difference.<br>
+            p.low: P-value for negative selection (depletion). Smaller values indicate significant reduction in the treatment group.<br>
+            p.high: P-value for positive selection (enrichment). Smaller values indicate significant increase in the treatment group.<br>
+            p.twosided: P-value from a two‑sided test, evaluating significance for both increase and decrease.<br>
+            FDR: False Discovery Rate, adjusted p‑value after multiple hypothesis correction. This is a key indicator for determining significance (commonly FDR < 0.25).<br>
+            high_in_treatment: Boolean value (True/False) indicating whether the mean abundance of the sgRNA is higher in the treatment group than in the control group.
         </p>
         '''
 
@@ -4555,7 +4701,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
             scatter_imgs = [i for i in rra_imgs if 'scatter' in i['name'].lower() and 'scatterview' not in i['name'].lower() and 'KEGG' not in i['name'] and 'GO' not in i['name']]
             if scatter_imgs:
-                html += '<p style="font-size: 13px; color: #333; margin: 10px 0;">展示所有positive/negative selection基因的logFC分布，同时标注出logFC最高的五个基因。</p>'
+                html += '<p style="font-size: 13px; color: #333; margin: 10px 0;">Distribution of log2 fold change values for all positive/negative selection genes, with the top five genes by absolute logFC highlighted.</p>'
                 html += self.generate_image_selector(scatter_imgs, "rra_scatter", "Scatter Plot")
 
 
@@ -4601,13 +4747,12 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         gsea_intro = '''
         <div class="gsea-intro">
             <p class="para-no-indent">
-                本报告采用 <strong>GSEA（Gene Set Enrichment Analysis）</strong> 方法进行 enrichment analysis。与传统的 hypergeometric test（over-representation analysis）不同，GSEA是一种 threshold-free的分析方法，能够从整体水平上研究 gene set 在两组样本中的enrichment情况。
+                In this report, enrichment analysis was performed using Gene Set Enrichment Analysis (GSEA). Unlike traditional hypergeometric tests (over‑representation analysis), GSEA is a threshold‑free approach that evaluates the overall distribution of gene sets across the ranked gene list, providing a global perspective on enrichment patterns between two phenotypic groups.
             </p>
 
             <div class="subtitle-black">What is GSEA?</div>
             <p class="para-no-indent">
-                GSEA由Broad Institute于2005年开发提出，其核心思想是：
-                <strong>使用pre-defined gene sets（来自KEGG、GO等数据库），基于基因在样本中的expression change程度进行ranking，然后检验这些gene sets是否在ranking list的顶部或底部显著enriched。</strong>
+               GSEA was first introduced by the Broad Institute in 2005. Its core principle is as follows: it takes pre‑defined gene sets (e.g., from KEGG, GO, or other pathway databases), ranks all genes based on their differential expression or association with the phenotype (e.g., log2 fold change), and then tests whether these gene sets are significantly enriched at the top (positive correlation) or bottom (negative correlation) of the ranked list. </strong>
             </p>
 
             <div class="subtitle-black">GSEA vs Traditional Enrichment Analysis</div>
@@ -4645,17 +4790,17 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
             <div class="subtitle-black">Key GSEA Metrics</div>
             <ul class="overview-list">
-                <li><strong>NES（Normalized Enrichment Score）</strong>: NES是对raw enrichment score（ES）进行normalization后的结果，用于比较不同gene set之间的enrichment程度。
+                <li><strong>NES (Normalized Enrichment Score)</strong>: NES is the normalized form of the raw Enrichment Score (ES), allowing comparison of enrichment strength across different gene sets.
                     <ul class="overview-list">
-                        <li><strong>NES > 0</strong>: 该pathway/function在treatment组中整体呈upregulated/activated趋势</li>
-                        <li><strong>NES < 0</strong>: 该pathway/function在treatment组中整体呈downregulated/inhibited趋势</li>
-                        <li>|NES| 越大，enrichment越显著</li>
+                        <li><strong>NES > 0</strong>: The pathway or function is overall upregulated or activated in the treatment group.</li>
+                        <li><strong>NES < 0</strong>: The pathway or function is overall downregulated or inhibited in the treatment group.</li>
+                        <li>|NES|: The larger the absolute value, the more significant the enrichment.</li>
                     </ul>
                 </li>
-                <li><strong>p-value（Nominal P-value）</strong>: 通过permutation test计算得出，表示enrichment结果的statistical significance。但该值未经过multiple testing correction，可能产生false positive。</li>
-                <li><strong>p.adjust（Adjusted P-value，FDR）</strong>: 经过Benjamini-Hochberg方法校正后的P值，是判断enrichment结果显著性的gold standard。通常以 p.adjust &lt; 0.05 作为显著enrichment的threshold。</li>
-                <li><strong>Count（Core Enriched Genes）</strong>: 对enrichment score贡献最大的core enriched genes的数量，即位于peak区域（Leading Edge）的gene数量。</li>
-                <li><strong>Leading Edge Genes</strong>: 位于enrichment peak左侧（即爬坡阶段）的genes，是对pathway上调贡献最大的core gene群，通常是研究的key object。</li>
+                <li><strong>p-value (Nominal P-value)</strong>: Calculated by permutation testing, this reflects the statistical significance of the enrichment result. However, since it is not corrected for multiple testing, it may yield false positives.</li>
+                <li><strong>p.adjust (Adjusted P-value, FDR)</strong>: The P‑value corrected using the Benjamini–Hochberg method. This is the gold standard for determining the significance of enrichment, with p.adjust &lt; 0.25 commonly used as the threshold for significant enrichment.</li>
+                <li><strong>Count (Core Enriched Genes)</strong>: The number of core enriched genes that contribute most to the enrichment score — i.e., the genes located at the peak region (Leading Edge).</li>
+                <li><strong>Leading Edge Genes</strong>: Genes positioned to the left of the enrichment peak (the "climbing" phase) that make the greatest contribution to pathway upregulation. These are typically key targets of interest in the study.</li>
             </ul>
 
         </div>
@@ -4727,7 +4872,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                     for gk, gd in group_data.items():
                         display_name = gd['display_name']
                         html += f'<div class="modern-img-group" style="margin-top:20px;">'
-                        html += f'<div class="modern-img-header"><span>{display_name}</span><span class="badge">{len(gd["images"])}张</span></div>'
+                        html += f'<div class="modern-img-header"><span>{display_name}</span><span class="badge">{len(gd["images"])} images</span></div>'
                         html += '<div class="modern-img-body">'
                         html += '<div class="modern-img-view">'
                         html += f'<div class="tab-content" id="go_enrichment_{gk}Content">'
@@ -4774,8 +4919,8 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                         kegg_desc_map[row['ID']] = row['Description']
         
 
-        kegg_bubble_imgs = [i for i in rra_imgs if i['name'].lower() == 'kegg.png']
-        kegg_pathway_imgs = [i for i in rra_imgs if 'kegg' in i['name'].lower() and i['name'].lower() != 'kegg.png']
+        kegg_bubble_imgs = [i for i in rra_imgs if i['name'].lower() in ('kegg.png', 'kegg.svg')]
+        kegg_pathway_imgs = [i for i in rra_imgs if 'kegg' in i['name'].lower() and i['name'].lower() not in ('kegg.png', 'kegg.svg')]
 
         if kegg_bubble_imgs or kegg_pathway_imgs:
             html += '<p class="para-no-indent" style="margin-top: 20px;">KEGG integrates genomic, biochemical and functional genomics data. KEGG enrichment analysis is essential for studying metabolic pathways and regulatory networks.</p>'
@@ -4794,7 +4939,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
                 for img in kegg_pathway_imgs:
                     img_name = img['name']
-                    img_id = img_name.replace('.png', '').replace('.jpg', '')
+                    img_id = img_name.replace('.png', '').replace('.jpg', '').replace('.svg', '').replace('.svg', '')
                     desc = kegg_desc_map.get(img_id, img_name.replace('KEGG_', '').replace('_', ' '))
                     img['description'] = desc
 
@@ -4804,46 +4949,46 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                 html += '''
                 <div style="margin-top: 20px; color: #555; font-size: 14px; line-height: 1.8;">
                     <p class="para-no-indent" style="margin-bottom: 5px;">Pathway plot structure:</p>
-                    <p class="para-no-indent" style="margin-bottom: 5px;">上半部分：Ranked List Metric<br>
-                    X-axis：所有背景基因按differential expression（如LFC）排序。左侧最靠前（most upregulated），右侧最靠后（most downregulated）。<br>
-                    竖直长线：代表属于该pathway的特定基因，高度对应其具体的differential expression数值。</p>
-                    <p class="para-no-indent" style="margin-bottom: 5px;">下半部分：Running Enrichment Score<br>
-                    绿色折线：dynamic enrichment score。由左至右扫描基因时动态累加计算得出。</p>
+                    <p class="para-no-indent" style="margin-bottom: 5px;">Upper panel: Ranked List Metric<br>
+                    X-axis: All background genes are ranked by their differential expression (e.g., log2 fold change). The leftmost side represents the most upregulated genes, and the rightmost side represents the most downregulated genes.<br>
+                    Vertical lines: Indicate individual genes belonging to the target pathway. The height of each line reflects the corresponding gene's differential expression value.</p>
+                    <p class="para-no-indent" style="margin-bottom: 5px;">Lower panel: Running Enrichment Score<br>
+                    Green curve: Represents the dynamic enrichment score, which is cumulatively calculated as the algorithm scans the ranked gene list from left to right.</p>
                 </div>
                 '''
 
         return html
     
     def _generate_go_field_descriptions(self):
-        
+
         return '''
         <div style="font-size: 12px; color: #666; margin: 10px 0 20px 0; padding: 10px; background: #f9f9f9; border-radius: 4px;">
             <strong style="color: #333;">Field Descriptions:</strong><br>
-            ID: GO 词条的唯一编号。<br>
-            说明: GO 词条的具体名称或功能描述。<br>
-            NES（标准化富集分数）: 标准化富集分数。这是衡量该 GO 通路富集程度的最关键指标。<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;正值 (NES > 0)：通常表示该通路在实验组（处理组）中趋向于上调或激活。<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;负值 (NES < 0)：通常表示该通路在实验组中趋向于下调或抑制。<br>
-            pvalue: 名义 P 值 (Nominal p-value)。表示该通路富集结果的统计学显著性，但它没有经过多重假设检验的校正。<br>
-            p.adjust: 校正后的 P 值。这是判断富集结果是否真正显著的金标准。通常只看 p.adjust < 0.05 的通路，以有效控制假阳性率。<br>
-            Count: 基因数量。指的是属于该 GO 通路，并且对富集分数（Enrichment Score）贡献最大的核心富集基因 (Core Enriched Genes) 的数量。
+            ID: Unique identifier for the GO term.<br>
+            Description: Name or functional description of the GO term.<br>
+            NES (Normalized Enrichment Score): The normalized enrichment score, which serves as the most critical metric for assessing the enrichment strength of the GO pathway.<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Positive (NES > 0): Generally indicates that the pathway is upregulated or activated in the experimental (treatment) group.<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Negative (NES < 0): Generally indicates that the pathway is downregulated or inhibited in the experimental group.<br>
+            pvalue: The nominal p‑value, representing the statistical significance of the pathway enrichment. However, this value has not been corrected for multiple hypothesis testing.<br>
+            p.adjust: The adjusted p‑value (FDR). This is the gold standard for determining whether the enrichment result is truly significant. Only pathways with p.adjust &lt; 0.25 should be considered to effectively control the false discovery rate.<br>
+            Count: The number of core enriched genes belonging to the GO pathway that contribute most to the enrichment score.
         </div>
         '''
     
     def _generate_kegg_field_descriptions(self):
-        
+
         return '''
         <div style="font-size: 12px; color: #666; margin: 10px 0 20px 0; padding: 10px; background: #f9f9f9; border-radius: 4px;">
             <strong style="color: #333;">Field Descriptions:</strong><br>
-            ID: KEGG 通路的唯一编号。<br>
-            说明: KEGG 通路的具体名称。<br>
-            NES（标准化富集分数）: 标准化富集分数。代表该通路的整体变化趋势。<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;正值：说明该 KEGG 通路在处理组中整体倾向于上调或激活。<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;负值：说明该 KEGG 通路在处理组中整体倾向于下调或抑制。<br>
-            pvalue: 名义 P 值，表示统计显著性，未经过多重检验校正。<br>
-            p.adjust: 校正后的 P 值（FDR）。这是筛选结果的核心指标，通常以 p.adjust < 0.05 作为该 KEGG 通路显著富集的判断标准。<br>
-            geneID: 核心富集基因 (Core Enriched Genes) 的具体列表。在 GSEA 的峰峦图中，这些是位于富集峰值（Leading Edge）之前的关键基因，是对该通路的富集得分贡献最大、且在实验中表达变化最明显的一批基因。它们通常以斜杠（/）分隔显示（Entrez ID）。<br>
-            Count: geneID 字段中包含的核心富集基因的总数量。
+            ID: Unique identifier for the KEGG pathway.<br>
+            Description: Name of the KEGG pathway.<br>
+            NES (Normalized Enrichment Score): The normalized enrichment score, representing the overall trend of the pathway.<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Positive: Indicates that the KEGG pathway tends to be upregulated or activated in the treatment group.<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Negative: Indicates that the KEGG pathway tends to be downregulated or inhibited in the treatment group.<br>
+            pvalue: Nominal p‑value, indicating statistical significance without correction for multiple testing.<br>
+            p.adjust: Adjusted p‑value (FDR). This is the core metric for filtering results, with p.adjust &lt; 0.25 commonly used as the threshold for significant enrichment.<br>
+            geneID: The list of core enriched genes that contribute most to the enrichment score. In GSEA peak plots, these are the genes located before the enrichment peak (Leading Edge) — they contribute most significantly to the pathway enrichment score and show the most pronounced expression changes in the experiment. They are typically displayed as Entrez IDs separated by slashes (/).<br>
+            Count: The total number of core enriched genes contained in the geneID field.
         </div>
         '''
         
@@ -4852,7 +4997,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
         return '''
         <h4>MAGeCKFlute Pipeline</h4>
         <p class="para-no-indent">
-            本报告使用MAGeCKFlute进行CRISPR library screening数据的分析。MAGeCKFlute是一个综合性的CRISPR screening data analysis工具，整合了MAGeCK和MAGeCKFlute的功能，能够进行sgRNA-level quality control、gene-level的positive/negative screening，以及下游enrichment analysis。
+            In this report, CRISPR library screening data were analyzed using MAGeCKFlute, a comprehensive computational pipeline for CRISPR screen data analysis. MAGeCKFlute integrates the core functionalities of both MAGeCK and MAGeCKFlute, enabling systematic data processing and interpretation. Specifically, it supports sgRNA‑level quality control, gene‑level positive and negative selection scoring, as well as downstream functional enrichment analysis to facilitate biological interpretation of screening results.
         </p>
 
         <h4>Analysis Steps</h4>

@@ -9,7 +9,6 @@ import sys
 import argparse
 import shutil
 from pathlib import Path
-from datetime import datetime
 import re
 import base64
 
@@ -31,7 +30,6 @@ class ReportGenerator:
         self.output_dir = Path(output_dir)
         self.project_name = project_name
         self.project_id = self._detect_project_id()
-        self.report_date = datetime.now().strftime("%Y-%m-%d")
         self.protocol_number = input("请输入协议编号：").strip()
         
         self.data_files = {}
@@ -181,15 +179,29 @@ class ReportGenerator:
                     print(f"复制静态图片失败 {img_name}: {e}")
         
     def read_csv(self, file_path):
-        
+
         if pd is None:
             return None
-        try:
-            return pd.read_csv(file_path)
-        except Exception as e:
-            print(f"读取CSV失败 {file_path}: {e}")
-            return None
-    
+        # 依次尝试常见编码：utf-8 → gbk/gb18030（中文 Windows 常见）→ latin-1（兜底，不会报错但可能乱码）
+        encodings = ['utf-8', 'gbk', 'gb18030', 'latin-1']
+        for encoding in encodings:
+            try:
+                return pd.read_csv(file_path, encoding=encoding)
+            except (UnicodeDecodeError, UnicodeError):
+                continue
+            except Exception as e:
+                print(f"读取CSV失败 {file_path}: {e}")
+                return None
+        print(f"读取CSV失败 {file_path}: 已尝试编码 {encodings} 均无法解码")
+        return None
+
+    @staticmethod
+    def _percent_to_numeric(series):
+        """将可能是 '87.40%' 这类字符串的列转换为数值，便于后续比较与计算"""
+        if pd is None or series.dtype != object:
+            return series
+        return pd.to_numeric(series.astype(str).str.rstrip('%').str.strip(), errors='coerce')
+
     def generate_stats_html(self, stats_data):
         
         html = '<div class="stats-grid">'
@@ -501,15 +513,20 @@ class ReportGenerator:
             elif 'gini_ratio' in name.lower():
                 group_name = 'gini_ratio'
                 display_name = 'Gini系数分布'
-            elif 'kegg' in name.lower() and name.lower() != 'kegg.png':
+            elif 'kegg' in name.lower() and name.lower() not in ('kegg.png', 'kegg.svg'):
 
                 group_name = 'kegg_pathway'
                 desc = img.get('description', name.replace('KEGG_', '').replace('_', ' '))
                 display_name = 'KEGG通路'
-            elif 'kegg.png' == name.lower():
+            elif name.lower() in ('kegg.png', 'kegg.svg'):
                 group_name = 'kegg_bubble'
                 display_name = 'KEGG气泡图'
-            elif 'go.png' == name.lower():
+            elif re.match(r'^[a-z]{3,4}\d{5}\.(png|jpg|jpeg|svg)$', name.lower()):
+                # KEGG通路图的标准命名格式：3-4字母物种代码 + 5位数字，如 ssc04670.png（猪）、hsa04670.png（人）
+                group_name = 'kegg_pathway'
+                desc = img.get('description', name)
+                display_name = 'KEGG通路'
+            elif name.lower() in ('go.png', 'go.svg'):
                 group_name = 'go'
                 display_name = 'GO富集分析'
             elif 'go_bp' in name.lower():
@@ -603,7 +620,7 @@ class ReportGenerator:
 
 
         for idx, img in enumerate(images):
-            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '')
+            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '').replace('.svg', '')
             active_class = 'active' if idx == 0 else ''
 
             html += f'''
@@ -653,7 +670,7 @@ class ReportGenerator:
                         <ul class="image-tab-list" id="{group_id}Tabs">'''
 
         for idx, img in enumerate(images):
-            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '')
+            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '').replace('.svg', '')
             img_path = img.get('output_path', img['path']).replace('\\', '/')
             active_class = 'active' if idx == 0 else ''
 
@@ -669,7 +686,7 @@ class ReportGenerator:
                     <div class="tab-content" id="{group_id}Content">'''
 
         for idx, img in enumerate(images):
-            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '')
+            img_name = img['name'].replace('_', ' ').replace('.png', '').replace('.jpg', '').replace('.svg', '')
             img_path = img.get('output_path', img['path']).replace('\\', '/')
             show_class = 'show active' if idx == 0 else ''
 
@@ -718,6 +735,7 @@ class ReportGenerator:
                     for col in ['Q20 (%)', 'Q30 (%)', 'GC (%)']:
                         if col in df.columns:
 
+                            df[col] = self._percent_to_numeric(df[col])
                             max_val = df[col].max()
                             if max_val <= 1:
                                 df[col] = (df[col] * 100).round(2)
@@ -771,6 +789,7 @@ class ReportGenerator:
 
                 for col in ['Mapping Rate (%)']:
                     if col in df.columns:
+                        df[col] = self._percent_to_numeric(df[col])
                         max_val = df[col].max()
                         if max_val <= 1:
                             df[col] = (df[col] * 100).round(2)
@@ -2803,21 +2822,163 @@ th.sorted-desc .sort-indicator::before {
 }
 
 /* 打印样式 */
+/* ========== 打印 / 导出 PDF：显示修复（不改变展示内容量） ========== */
+@page {
+    size: A4 portrait;
+    /* 上下边距 10mm 低于 Chrome 页眉页脚渲染阈值，可去掉文件源 URL / 日期 / 页码；@page 边距每页生效 */
+    margin: 10mm 8mm;
+}
+
 @media print {
+    /* 保留背景色；表头同时改用深字浅底，避免白字消失 */
+    html, body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    body {
+        background: #fff !important;
+        padding: 0 !important;
+    }
+
+    /* 屏幕专用控件不打印（分页控件、选项卡标签保持原有显示） */
     .toc-sidebar,
-    #goTopBtn {
+    .fixed-top-nav,
+    #goTopBtn,
+    .modern-table-toolbar,
+    .filter-modal,
+    .sort-indicator,
+    .download-icon,
+    .image-tabs-wrapper,
+    .image-list-sidebar,
+    .group-toggle,
+    .button_prev,
+    .button_next {
         display: none !important;
     }
 
-    .main-content {
+    /* 取消正文左右留白 */
+    .main-content,
+    .report-container {
         margin: 0 !important;
-        padding: 20px !important;
+        padding: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+        min-height: 0 !important;
     }
-    
-    .image-viewer img {
-        max-width: 100% !important;
+
+    /* 解除滚动 / 固定高度容器的裁剪，避免数据框右侧列被切掉 */
+    .table-responsive,
+    .modern-img-group,
+    .modern-img-view,
+    .modern-img-list,
+    .tab-content,
+    .image-viewer,
+    .image-viewer-large,
+    .image-container,
+    .image-group-card,
+    .image-group-content,
+    .image-selector-container,
+    .report-section,
+    .report-section-wrap,
+    .stats-grid {
+        overflow: visible !important;
         max-height: none !important;
-        page-break-inside: avoid;
+        box-shadow: none !important;
+    }
+
+    /* ---------- 数据表：不裁列、表头跨页重复 ---------- */
+    .table-responsive {
+        width: 100% !important;
+        margin: 6px 0 10px !important;
+    }
+    table {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+    }
+    table.gy,
+    table.table,
+    table.data-table {
+        font-size: 8pt !important;
+        line-height: 1.3 !important;
+        break-inside: auto !important;
+    }
+    table th,
+    table td,
+    .gy th,
+    .gy td,
+    .data-table th,
+    .data-table td {
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        padding: 2px 3px !important;
+        border: 1px solid #9aa3ad !important;
+        vertical-align: middle !important;
+    }
+    .gy.fixed-first-col {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+    }
+    .gy.fixed-first-col th:first-child,
+    .gy.fixed-first-col td:first-child {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+
+    thead,
+    table thead {
+        display: table-header-group !important;
+        background: #eef1f4 !important;
+        color: #1f2933 !important;
+    }
+    tfoot {
+        display: table-footer-group !important;
+    }
+    table thead th,
+    .gy th {
+        background: #eef1f4 !important;
+        color: #1f2933 !important;
+        font-weight: 700 !important;
+        text-align: center !important;
+        border: 1px solid #7d8791 !important;
+    }
+    table tbody tr,
+    table thead tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    /* 图片维持原有展示方式，仅保证不被页面边界裁掉 */
+    img,
+    svg {
+        max-width: 100% !important;
+    }
+    .image-container.fullscreen-div {
+        position: static !important;
+        background: transparent !important;
+        display: block !important;
+    }
+
+    h1, h2, h3, h4,
+    .section-title-modern,
+    .subtitle-red,
+    .subtitle-black {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+    }
+    a {
+        color: #1f2933 !important;
+        text-decoration: none !important;
     }
 }
 '''
@@ -3823,6 +3984,7 @@ function switchModernTab(element, targetId, groupPrefix) {
     var target = document.getElementById(targetId);
     if (target) { target.classList.add('active'); }
 }
+
 '''
 
     def _get_scrolltop_js(self):
@@ -3945,10 +4107,6 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                     <div class="report-meta-row">
                         <span class="report-meta-label">报告类型</span>
                         <span class="report-meta-value">{self.project_name}</span>
-                    </div>
-                    <div class="report-meta-row">
-                        <span class="report-meta-label">报告时间</span>
-                        <span class="report-meta-value">{self.report_date}</span>
                     </div>
                 </div>
             </div>
@@ -4548,7 +4706,8 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                           and 'missed_sgrna' not in i['name'].lower()
                           and 'gini_ratio' not in i['name'].lower()
                           and 'KEGG' not in i['name']
-                          and 'GO' not in i['name']]
+                          and 'GO' not in i['name']
+                          and not re.match(r'^[a-z]{3,4}\d{5}\.(png|jpg|jpeg|svg)$', i['name'].lower())]
             if other_imgs:
 
                 volcano_imgs = [i for i in other_imgs if 'volcano' in i['name'].lower()]
@@ -4628,7 +4787,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                     </ul>
                 </li>
                 <li><strong>p-value（名义P值）</strong>：通过置换检验计算得出，表示富集结果的统计学显著性。但该值未经过多重假设检验校正，可能产生假阳性。</li>
-                <li><strong>p.adjust（校正后P值，FDR）</strong>：经过Benjamini-Hochberg方法校正后的P值，是判断富集结果显著性的<strong>金标准</strong>。通常以 p.adjust &lt; 0.05 作为显著富集的阈值。</li>
+                <li><strong>p.adjust（校正后P值，FDR）</strong>：经过Benjamini-Hochberg方法校正后的P值，是判断富集结果显著性的<strong>金标准</strong>。通常以 p.adjust &lt; 0.25 作为显著富集的阈值。</li>
                 <li><strong>Count（核心基因数）</strong>：对富集得分贡献最大的核心富集基因（Core Enriched Genes）的数量，即位于峰值区域（Leading Edge）的基因数量。</li>
                 <li><strong>Leading Edge基因</strong>：位于富集峰值左侧（即爬坡阶段）的基因，是对通路上调贡献最大的核心基因群，通常是研究的关键对象。</li>
             </ul>
@@ -4749,8 +4908,8 @@ $(document).on('click', 'a[href^="#"]', function(event) {
                         kegg_desc_map[row['ID']] = row['Description']
         
 
-        kegg_bubble_imgs = [i for i in rra_imgs if i['name'].lower() == 'kegg.png']
-        kegg_pathway_imgs = [i for i in rra_imgs if 'kegg' in i['name'].lower() and i['name'].lower() != 'kegg.png']
+        kegg_bubble_imgs = [i for i in rra_imgs if i['name'].lower() in ('kegg.png', 'kegg.svg')]
+        kegg_pathway_imgs = [i for i in rra_imgs if ('kegg' in i['name'].lower() and i['name'].lower() not in ('kegg.png', 'kegg.svg')) or re.match(r'^[a-z]{3,4}\d{5}\.(png|jpg|jpeg|svg)$', i['name'].lower())]
 
         if kegg_bubble_imgs or kegg_pathway_imgs:
             html += '<p class="para-no-indent" style="margin-top: 20px;">KEGG是系统分析基因功能、基因组信息的数据库，它整合了基因组学、生物化学以及系统功能组学的信息，KEGG富集分析是进行生物体内代谢分析、代谢网络分析等研究的重要方法。</p>'
@@ -4769,7 +4928,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
 
                 for img in kegg_pathway_imgs:
                     img_name = img['name']
-                    img_id = img_name.replace('.png', '').replace('.jpg', '')
+                    img_id = img_name.replace('.png', '').replace('.jpg', '').replace('.svg', '')
                     desc = kegg_desc_map.get(img_id, img_name.replace('KEGG_', '').replace('_', ' '))
                     img['description'] = desc
 
@@ -4800,7 +4959,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             &nbsp;&nbsp;&nbsp;&nbsp;正值 (NES > 0)：通常表示该通路在实验组（处理组）中趋向于上调或激活。<br>
             &nbsp;&nbsp;&nbsp;&nbsp;负值 (NES < 0)：通常表示该通路在实验组中趋向于下调或抑制。<br>
             pvalue: 名义 P 值 (Nominal p-value)。表示该通路富集结果的统计学显著性，但它没有经过多重假设检验的校正。<br>
-            p.adjust: 校正后的 P 值。这是判断富集结果是否真正显著的金标准。通常只看 p.adjust < 0.05 的通路，以有效控制假阳性率。<br>
+            p.adjust: 校正后的 P 值。这是判断富集结果是否真正显著的金标准。通常只看 p.adjust < 0.25 的通路，以有效控制假阳性率。<br>
             Count: 基因数量。指的是属于该 GO 通路，并且对富集分数（Enrichment Score）贡献最大的核心富集基因 (Core Enriched Genes) 的数量。
         </div>
         '''
@@ -4816,7 +4975,7 @@ $(document).on('click', 'a[href^="#"]', function(event) {
             &nbsp;&nbsp;&nbsp;&nbsp;正值：说明该 KEGG 通路在处理组中整体倾向于上调或激活。<br>
             &nbsp;&nbsp;&nbsp;&nbsp;负值：说明该 KEGG 通路在处理组中整体倾向于下调或抑制。<br>
             pvalue: 名义 P 值，表示统计显著性，未经过多重检验校正。<br>
-            p.adjust: 校正后的 P 值（FDR）。这是筛选结果的核心指标，通常以 p.adjust &lt; 0.05 作为该 KEGG 通路显著富集的判断标准。<br>
+            p.adjust: 校正后的 P 值（FDR）。这是筛选结果的核心指标，通常以 p.adjust &lt; 0.25 作为该 KEGG 通路显著富集的判断标准。<br>
             geneID: 核心富集基因 (Core Enriched Genes) 的具体列表。在 GSEA 的峰峦图中，这些是位于富集峰值（Leading Edge）之前的关键基因，是对该通路的富集得分贡献最大、且在实验中表达变化最明显的一批基因。它们通常以斜杠（/）分隔显示（Entrez ID）。<br>
             Count: geneID 字段中包含的核心富集基因的总数量。
         </div>
